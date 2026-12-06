@@ -28,6 +28,7 @@ class ApiBtVehicle {
   final bool? isFavourited;
   final bool trainingVehicle;
   final bool demonstrator;
+  final String source;
   final bool openTop;
 
   String get displayName => "$fleet - $reg";
@@ -55,6 +56,7 @@ class ApiBtVehicle {
     required this.trainingVehicle,
     required this.demonstrator,
     required this.openTop,
+    required this.source,
   });
 
   factory ApiBtVehicle.fromJson(Map<String, dynamic> json) {
@@ -86,6 +88,7 @@ class ApiBtVehicle {
       commentThread: json["comment_thread"],
       trainingVehicle: json["training_vehicle"],
       demonstrator: json["demonstrator"],
+      source: json["source"],
       openTop: json["open_top"],
     );
   }
@@ -137,6 +140,7 @@ class ApiBtVehicle {
       trainingVehicle: trainingVehicle ?? this.trainingVehicle,
       demonstrator: demonstrator ?? this.demonstrator,
       openTop: openTop ?? this.openTop,
+      source: source,
     );
   }
 

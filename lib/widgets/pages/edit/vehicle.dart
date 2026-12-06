@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:transportia/api/bt_vehicle.dart';
 import 'package:transportia/main.dart';
+import 'package:transportia/widgets/inputs/search_field.dart';
+import 'package:transportia/widgets/inputs/search_field_text.dart';
+import 'package:transportia/widgets/prompts/livery_search.dart';
+import 'package:transportia/widgets/prompts/operator_search.dart';
+import 'package:transportia/widgets/prompts/vehicle_type_search.dart';
 import 'package:transportia/widgets/util/sub_text.dart';
 import 'package:transportia/widgets/util/edit_object.dart';
 import 'package:transportia/widgets/inputs/search_field_bool.dart';
@@ -23,6 +28,9 @@ class _VehicleEditPageState extends State<VehicleEditPage> {
   bool demonstrator = false;
   bool openTop = false;
 
+  late TextEditingController fleetController;
+  late TextEditingController regController;
+
   @override
   void initState() {
     super.initState();
@@ -31,6 +39,9 @@ class _VehicleEditPageState extends State<VehicleEditPage> {
     trainingVehicle = widget.vehicle.trainingVehicle;
     demonstrator = widget.vehicle.demonstrator;
     openTop = widget.vehicle.openTop;
+
+    fleetController = TextEditingController();
+    regController = TextEditingController();
   }
 
   void reload() async {
@@ -68,38 +79,107 @@ class _VehicleEditPageState extends State<VehicleEditPage> {
       },
       title: "Edit vehicle ${widget.vehicle.reg} (${widget.vehicle.fleet})",
       options: [
-        InputBoolField(
-          label: "Training Vehicle?",
-          value: trainingVehicle,
-          onChanged: (v) {
-            setState(() {
-              trainingVehicle = v ?? false;
-            });
-          },
+        if (vehicle.source != "bustimes.org") ...[
+          SizedBox(
+            width: 250,
+            child: InputTextField(
+              label: "Fleet",
+              controller: fleetController,
+              onChanged: (value) => {setState(() {})},
+            ),
+          ),
+          SizedBox(
+            width: 250,
+            child: InputTextField(
+              label: "Reg",
+              controller: regController,
+              onChanged: (value) => {setState(() {})},
+            ),
+          ),
+          SizedBox(
+            width: 250,
+            child: InputSelectionField(
+              label: "Vehicle Type",
+              value: null,
+              onSearch: showVehicleTypeSearchPrompt,
+              displayValue: (v) => v?.name ?? "",
+              onChanged: (v) {
+                // setState(() {
+                //   operator = v;
+                // });
+              },
+            ),
+          ),
+          SizedBox(
+            width: 250,
+            child: InputSelectionField(
+              label: "Operator",
+              value: null,
+              onSearch: showOperatorSearchPrompt,
+              displayValue: (v) => v?.displayName ?? "",
+              onChanged: (v) {
+                // setState(() {
+                //   operator = v;
+                // });
+              },
+            ),
+          ),
+          SizedBox(
+            width: 250,
+            child: InputSelectionField(
+              label: "Livery",
+              value: null,
+              onSearch: showLiverySearchPrompt,
+              displayValue: (v) => v?.name ?? "",
+              onChanged: (v) {
+                // setState(() {
+                //   operator = v;
+                // });
+              },
+            ),
+          ),
+        ],
+        SizedBox(
+          width: 250,
+          child: InputBoolField(
+            label: "Training Vehicle?",
+            value: trainingVehicle,
+            onChanged: (v) {
+              setState(() {
+                trainingVehicle = v ?? false;
+              });
+            },
+          ),
         ),
-        InputBoolField(
-          label: "Demonstrator?",
-          value: demonstrator,
-          onChanged: (v) {
-            setState(() {
-              demonstrator = v ?? false;
-            });
-          },
+        SizedBox(
+          width: 250,
+          child: InputBoolField(
+            label: "Demonstrator?",
+            value: demonstrator,
+            onChanged: (v) {
+              setState(() {
+                demonstrator = v ?? false;
+              });
+            },
+          ),
         ),
-        InputBoolField(
-          label: "Open Top?",
-          value: openTop,
-          onChanged: (v) {
-            setState(() {
-              openTop = v ?? false;
-            });
-          },
+        SizedBox(
+          width: 250,
+          child: InputBoolField(
+            label: "Open Top?",
+            value: openTop,
+            onChanged: (v) {
+              setState(() {
+                openTop = v ?? false;
+              });
+            },
+          ),
         ),
 
         const SizedBox(height: 8),
 
         SizedBox(
-          width: 200,
+          width: 250,
           child: SubText(
             "All other details are from bustimes.org and cannot be changed",
           ),
