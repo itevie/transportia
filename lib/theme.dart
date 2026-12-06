@@ -4,7 +4,11 @@ const double seperatorPadding = 8;
 const double panelPadding = 8;
 
 Color cardBgColor(BuildContext context) {
-  return Theme.of(context).colorScheme.onPrimary;
+  final colorScheme = Theme.of(context).colorScheme;
+
+  return colorScheme.brightness == Brightness.light
+      ? colorScheme.inversePrimary
+      : colorScheme.onPrimary;
 }
 
 int responsiveGridColumns(

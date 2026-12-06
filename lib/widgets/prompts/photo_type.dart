@@ -13,7 +13,9 @@ Future<PhotoType?> showPhotoTypePrompt({required BuildContext context}) async {
           .toList();
     },
     showSearch: false,
-    widgetBuilder: (m) => Text(m.humanValue),
+    widgetBuilder: (m) => Row(
+      children: [Icon(m.icon), const SizedBox(width: 8), Text(m.humanValue)],
+    ),
   );
 
   return value;

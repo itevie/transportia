@@ -2,6 +2,7 @@ import 'package:transportia/api/api.dart';
 import 'package:transportia/api/bt_livery.dart';
 import 'package:transportia/api/bt_vehicle.dart';
 import 'package:transportia/api/bt_vehicle_type.dart';
+import 'package:transportia/api/model_bus_ownership.dart';
 import 'package:transportia/api/photo.dart';
 import 'package:transportia/api/tx_line.dart';
 import 'package:transportia/api/tx_operator.dart';
@@ -46,7 +47,7 @@ class ApiModelBus {
   final String createdAt;
   final String updatedAt;
 
-  String get displayName => "$manufacturer $productCode";
+  String get displayName => "$manufacturer $productCode ($dFleet $dReg)";
 
   String? get dOperator => operatorObj?.displayName ?? operator;
 
@@ -368,4 +369,17 @@ class ApiModelBus {
       "released": released,
     });
   }
+}
+
+class ModelBusWithOwnership {
+  final ApiModelBus model;
+  final ApiModelBusOwnership? ownership;
+
+  const ModelBusWithOwnership({required this.model, required this.ownership});
+}
+
+List<ModelBusWithOwnership> withOwnerships(List<ApiModelBus> models) {
+  return models
+      .map((x) => ModelBusWithOwnership(model: x, ownership: null))
+      .toList();
 }

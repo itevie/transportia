@@ -146,6 +146,7 @@ class _TDropDownMenuState extends State<TDropDownMenu> {
             padding: const EdgeInsets.only(bottom: 8),
             children: options.map((entry) {
               return ListTile(
+                leading: entry.icon != null ? Icon(entry.icon) : null,
                 title: Text(
                   entry.label,
                   style: entry.isDanger ? TextStyle(color: Colors.red) : null,

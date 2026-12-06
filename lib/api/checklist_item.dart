@@ -1,5 +1,6 @@
 import 'package:transportia/api/api.dart';
 import 'package:transportia/api/bt_vehicle.dart';
+import 'package:transportia/api/train.dart';
 import 'package:transportia/api/tx_line.dart';
 
 class ApiChecklistItem {
@@ -14,6 +15,7 @@ class ApiChecklistItem {
 
   ApiTxLine get txLine => ApiTxLine.fromJson(obj);
   ApiBtVehicle get vehicle => ApiBtVehicle.fromJson(obj);
+  ApiTrain get tram => ApiTrain.fromJson(obj);
 
   ApiChecklistItem({
     required this.id,

@@ -83,7 +83,7 @@ class _OperatorVehicleTypesState extends State<OperatorVehicleTypes> {
       if (!mounted) return;
 
       setState(() {
-        vehiclesByType[vehicleTypeId] = loaded;
+        vehiclesByType[vehicleTypeId] = loaded.items;
         loadedTypes.add(vehicleTypeId);
       });
     } catch (e) {

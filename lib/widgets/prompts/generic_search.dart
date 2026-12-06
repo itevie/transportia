@@ -50,6 +50,8 @@ class _SearchPrompt<T> extends StatefulWidget {
 class _SearchPromptState<T> extends State<_SearchPrompt<T>> {
   final controller = TextEditingController();
 
+  int _searchId = 0;
+
   List<T> results = [];
   bool loading = false;
 
@@ -64,6 +66,8 @@ class _SearchPromptState<T> extends State<_SearchPrompt<T>> {
 
   void _onSearchChanged(String query) {
     _debounce?.cancel();
+
+    final searchId = ++_searchId;
 
     _debounce = Timer(const Duration(milliseconds: 300), () async {
       if (query.isEmpty) {
@@ -81,14 +85,14 @@ class _SearchPromptState<T> extends State<_SearchPrompt<T>> {
       try {
         final newResults = await widget.search(query);
 
-        if (!mounted) return;
+        if (!mounted || searchId != _searchId) return;
 
         setState(() {
           results = newResults;
           loading = false;
         });
       } catch (_) {
-        if (!mounted) return;
+        if (!mounted || searchId != _searchId) return;
 
         setState(() {
           results = [];

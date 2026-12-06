@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:transportia/api/bt_livery.dart';
 import 'package:transportia/api/bt_vehicle_type.dart';
-import 'package:transportia/api/tram_operator.dart';
+import 'package:transportia/api/train_operator.dart';
 import 'package:transportia/api/tx_operator.dart';
 import 'package:transportia/util/util.dart';
 import 'package:transportia/widgets/livery/livery.dart';
@@ -50,7 +50,7 @@ class OperatorLabel extends StatelessWidget {
 }
 
 class TramOperatorLabel extends StatelessWidget {
-  final ApiTramOperator operator;
+  final ApiTrainOperator operator;
   final String? leadingText;
   final bool? dummy;
   const TramOperatorLabel({

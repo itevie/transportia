@@ -1,6 +1,7 @@
 import 'package:transportia/api/api.dart';
 import 'package:transportia/api/model_bus.dart';
 import 'package:transportia/api/model_bus_ownership.dart';
+import 'package:transportia/api/paginated_response.dart';
 import 'package:transportia/api/photo.dart';
 import 'package:transportia/constants.dart';
 
@@ -43,7 +44,7 @@ class ApiModelBusPhotoDetails {
     );
   }
 
-  static Future<List<ApiPhoto>> fetchAll({
+  static Future<ApiPaginationResponse<ApiPhoto>> fetchAll({
     int? id,
     int? authorId,
     String? title,
@@ -67,6 +68,8 @@ class ApiModelBusPhotoDetails {
     bool? mbdHasMatchedModel,
     int? mbdOwnerId,
 
+    String? unique,
+
     int? pageLength = pageSize,
     PhotoOrderBy? orderBy,
     int? offset,
@@ -80,6 +83,7 @@ class ApiModelBusPhotoDetails {
       ("title", title),
       ("description", description),
       ("search", search),
+      ("unique", unique),
 
       // Model bus details
       ("mbd_manufacturer", mbdManufacturer),
@@ -112,7 +116,7 @@ class ApiModelBusPhotoDetails {
 
     final data = await Api().get("/photos$query");
 
-    return (data as List).map((json) => ApiPhoto.fromJson(json)).toList();
+    return ApiPaginationResponse<ApiPhoto>.fromJson(data, ApiPhoto.fromJson);
   }
 
   Future<void> updateDetails({

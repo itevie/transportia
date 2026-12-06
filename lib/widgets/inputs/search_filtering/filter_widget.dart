@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:transportia/api/meta.dart';
+import 'package:transportia/api/train.dart';
 import 'package:transportia/api/tram_announcement_audios.dart';
 import 'package:transportia/widgets/inputs/obj_inputs.dart';
 import 'package:transportia/widgets/inputs/search_expansion_tile.dart';
@@ -133,27 +134,56 @@ class SearchFilterBuilder {
             onChanged();
           });
 
-        case SearchFilter.tram:
-          return tramInputField(context, filters.tram, (value) {
-            filters.tram = value;
+        case SearchFilter.train:
+          return trainInputField(context, filters.train, (value) {
+            filters.train = value;
             onChanged();
           });
 
-        case SearchFilter.tramType:
-          return tramTypeInputField(context, filters.tramType, (value) {
-            filters.tramType = value;
+        case SearchFilter.trainClass:
+          return trainTypeInputField(context, filters.tramClass, (value) {
+            filters.tramClass = value;
             onChanged();
           });
 
-        case SearchFilter.tramOperator:
-          return tramOperatorInputField(context, filters.tramOperator, (value) {
-            filters.tramOperator = value;
+        case SearchFilter.trainStatus:
+          return InputExpansionField<ApiTrainStatusType>(
+            label: "Status",
+            initiallyExpanded: false,
+            onChanged: (v) {
+              filters.trainStatus = filters.trainStatus == v ? null : v;
+              onChanged();
+            },
+            items: ApiTrainStatusType.values,
+            displayName: (g) => g.displayName,
+            selected: filters.trainStatus,
+          );
+
+        case SearchFilter.trainType:
+          return InputExpansionField<ApiTrainType>(
+            label: "Type",
+            initiallyExpanded: false,
+            onChanged: (v) {
+              filters.trainType = filters.trainType == v ? null : v;
+              onChanged();
+            },
+            items: ApiTrainType.values,
+            displayName: (g) => g.displayName,
+            selected: filters.trainType,
+          );
+
+        case SearchFilter.trainOperator:
+          return trainOperatorInputField(context, filters.trainOperator, (
+            value,
+          ) {
+            filters.trainOperator = value;
             onChanged();
           });
 
         case SearchFilter.tramAnnouncementGroup:
           return InputExpansionField<String>(
             label: "Group",
+            initiallyExpanded: true,
             onChanged: (v) {
               filters.tramAnnouncementGroup = filters.tramAnnouncementGroup == v
                   ? null
@@ -169,16 +199,28 @@ class SearchFilterBuilder {
           return InputExpansionField<String>(
             label: "By Unique",
             onChanged: (v) {
-              filters.vehicleUniqueFilter = filters.vehicleUniqueFilter == v
-                  ? null
-                  : v;
+              filters.unique = filters.unique == v ? null : v;
               onChanged();
             },
             items: ApiMeta.instance.getUniqueFilters(
               AllowedUniqueFilters.vehicles,
             ),
             displayName: (g) => g,
-            selected: filters.vehicleUniqueFilter,
+            selected: filters.unique,
+          );
+
+        case SearchFilter.photoUnique:
+          return InputExpansionField<String>(
+            label: "By Unique",
+            onChanged: (v) {
+              filters.unique = filters.unique == v ? null : v;
+              onChanged();
+            },
+            items: ApiMeta.instance.getUniqueFilters(
+              AllowedUniqueFilters.photos,
+            ),
+            displayName: (g) => g,
+            selected: filters.unique,
           );
 
         default:

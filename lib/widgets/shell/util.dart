@@ -19,6 +19,7 @@ const paddedPaths = [
   '/vehicle-type',
   '/tram-operator',
   '/tram',
+  "/train-photos",
   '/livery',
   "/search",
 ];

@@ -2,8 +2,10 @@ import 'package:transportia/api/api.dart';
 import 'package:transportia/api/bt_livery.dart';
 import 'package:transportia/api/bt_vehicle.dart';
 import 'package:transportia/api/bt_vehicle_type.dart';
+import 'package:transportia/api/paginated_response.dart';
 import 'package:transportia/api/photo.dart';
 import 'package:transportia/api/tx_line.dart';
+import 'package:transportia/api/tx_operator.dart';
 import 'package:transportia/constants.dart';
 
 class ApiBusPhotoDetails {
@@ -18,6 +20,8 @@ class ApiBusPhotoDetails {
   final int? liveryId;
   final ApiBtLivery? livery;
   final int? vehicleTypeId;
+  final String? operatorId;
+  final ApiTxOperator? operator;
   final ApiBtVehicleType? vehicleType;
   final String? routeId;
   final ApiTxLine? route;
@@ -33,6 +37,10 @@ class ApiBusPhotoDetails {
   ApiBtLivery? get dLivery => overrideMatch
       ? (livery ?? matchedVehicle?.livery)
       : (matchedVehicle?.livery ?? livery);
+
+  ApiTxOperator? get dOperator => overrideMatch
+      ? (operator ?? matchedVehicle?.operator)
+      : (matchedVehicle?.operator ?? operator);
 
   ApiBtVehicleType? get dVehicleType => overrideMatch
       ? (vehicleType ?? matchedVehicle?.vehicleType)
@@ -52,6 +60,8 @@ class ApiBusPhotoDetails {
     required this.routeId,
     required this.route,
     required this.photoId,
+    required this.operatorId,
+    required this.operator,
   });
 
   factory ApiBusPhotoDetails.fromJson(Map<String, dynamic> json, int photoId) {
@@ -75,10 +85,15 @@ class ApiBusPhotoDetails {
           : ApiBtVehicleType.fromJson(json["vehicle_type"]),
       routeId: json["route_id"],
       route: json["route"] == null ? null : ApiTxLine.fromJson(json["route"]),
+
+      operatorId: json["operator_id"],
+      operator: json["operator"] == null
+          ? null
+          : ApiTxOperator.fromJson(json["operator"]),
     );
   }
 
-  static Future<List<ApiPhoto>> fetchAll({
+  static Future<ApiPaginationResponse<ApiPhoto>> fetchAll({
     int? id,
     int? authorId,
     String? title,
@@ -92,6 +107,7 @@ class ApiBusPhotoDetails {
     int? bdVehicleId,
     String? bdRoute,
     bool? bdHasMatchedVehicle,
+    String? unique,
     int? pageLength = pageSize,
     PhotoOrderBy? orderBy,
     int? offset,
@@ -105,6 +121,7 @@ class ApiBusPhotoDetails {
       ("title", title),
       ("description", description),
       ("search", search),
+      ("unique", unique),
       ("bd_reg", bdReg),
       ("bd_fleet", bdFleet),
       ("bd_livery_id", bdLiveryId?.toString()),
@@ -125,7 +142,7 @@ class ApiBusPhotoDetails {
 
     final data = await Api().get("/photos$query");
 
-    return (data as List).map((json) => ApiPhoto.fromJson(json)).toList();
+    return ApiPaginationResponse<ApiPhoto>.fromJson(data, ApiPhoto.fromJson);
   }
 
   Future<void> updateDetails({
@@ -135,6 +152,7 @@ class ApiBusPhotoDetails {
     String? fleet,
     int? liveryId,
     int? vehicleTypeId,
+    String? operatorId,
     String? routeId,
   }) async {
     final body = <String, dynamic>{};
@@ -154,6 +172,8 @@ class ApiBusPhotoDetails {
     // if (fleet != null) {
     body["fleet"] = fleet;
     // }
+
+    body["operator_id"] = operatorId;
 
     // if (liveryId != null) {
     body["livery_id"] = liveryId;

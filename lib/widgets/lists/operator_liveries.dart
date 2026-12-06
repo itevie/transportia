@@ -87,7 +87,7 @@ class _OperatorLiveriesState extends State<OperatorLiveries> {
       if (!mounted) return;
 
       setState(() {
-        vehiclesByLivery[liveryId] = loaded;
+        vehiclesByLivery[liveryId] = loaded.items;
         loadedLiveries.add(liveryId);
       });
     } catch (e) {
@@ -125,6 +125,7 @@ class _OperatorLiveriesState extends State<OperatorLiveries> {
     }
 
     return ListView(
+      key: const PageStorageKey('operator-liveries'),
       children: liveries.map((livery) {
         final id = livery.id;
 
@@ -134,6 +135,8 @@ class _OperatorLiveriesState extends State<OperatorLiveries> {
         final hasFailed = failedLiveries.contains(id);
 
         return ExpansionTile(
+          key: PageStorageKey('livery-${livery.id}'),
+          maintainState: true,
           leading: isLinux()
               ? null
               : LiveryView(livery: livery, key: Key(livery.id.toString())),

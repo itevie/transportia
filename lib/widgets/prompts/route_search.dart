@@ -8,7 +8,7 @@ Future<ApiTxLine?> showLinePrompt({required BuildContext context}) async {
     context: context,
     search: (q) async {
       var results = await ApiTxLine.fetchAll(search: q);
-      return results;
+      return results.items;
     },
     widgetBuilder: (v) =>
         Text("${v.name} ${v.outboundDescription ?? v.inboundDescription}"),

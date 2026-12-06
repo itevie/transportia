@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:transportia/api/tram_operator.dart';
+import 'package:transportia/api/train_operator.dart';
 import 'package:transportia/widgets/object/small/tram_operator.dart';
 import 'package:transportia/widgets/util/t_search_bar.dart';
 
@@ -12,7 +12,7 @@ class ToolTramOperatorsPage extends StatefulWidget {
 }
 
 class _ToolTramOperatorsPageState extends State<ToolTramOperatorsPage> {
-  List<ApiTramOperator> operators = [];
+  List<ApiTrainOperator> operators = [];
 
   @override
   void initState() {
@@ -22,7 +22,7 @@ class _ToolTramOperatorsPageState extends State<ToolTramOperatorsPage> {
   }
 
   void load(String query) async {
-    final loaded = await ApiTramOperator.search(query);
+    final loaded = await ApiTrainOperator.search(query);
 
     setState(() {
       operators = loaded;

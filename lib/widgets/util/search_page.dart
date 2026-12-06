@@ -7,6 +7,7 @@ import 'package:transportia/constants.dart';
 import 'package:transportia/util/mobile.dart';
 import 'package:transportia/util/prefs.dart';
 import 'package:transportia/widgets/util/error_widget.dart';
+import 'package:transportia/widgets/util/offset.dart';
 
 class SearchPage extends StatefulWidget {
   final String searchHint;
@@ -24,6 +25,8 @@ class SearchPage extends StatefulWidget {
   final String Function()? nestedExternalLink;
   final bool isNested;
   final Widget? nextToSearch;
+  final int? totalCount;
+  final Widget Function()? rightWidget;
 
   const SearchPage({
     super.key,
@@ -42,6 +45,8 @@ class SearchPage extends StatefulWidget {
     this.nestedExternalLink,
     this.nextToSearch,
     this.error,
+    this.totalCount,
+    this.rightWidget,
   });
 
   @override
@@ -99,6 +104,7 @@ class _SearchPageState extends State<SearchPage> {
           ],
 
           for (var filter in widget.filters) ...[
+            // SizedBox(width: double.infinity, child: filter),
             filter,
             const SizedBox(height: 8),
           ],
@@ -156,38 +162,15 @@ class _SearchPageState extends State<SearchPage> {
                           icon: const Icon(Icons.open_in_new),
                         ),
                       ),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          onPressed:
-                              widget.currentOffset == null ||
-                                  widget.currentOffset! < pageSize
-                              ? null
-                              : () {
-                                  widget.offsetCallback!(
-                                    widget.currentOffset! - pageSize,
-                                  );
-                                },
-                          icon: const Icon(Icons.chevron_left),
-                        ),
-                        Text(
-                          widget.currentOffset == null
-                              ? "0 / 0"
-                              : "${widget.currentOffset! / pageSize}",
-                        ),
-                        IconButton(
-                          onPressed: widget.currentOffset == null
-                              ? null
-                              : () {
-                                  widget.offsetCallback!(
-                                    widget.currentOffset! + pageSize,
-                                  );
-                                },
-                          icon: const Icon(Icons.chevron_right),
-                        ),
-                      ],
-                    ),
+                    if (widget.currentOffset != null &&
+                        widget.offsetCallback != null)
+                      OffsetBar(
+                        currentOffset: widget.currentOffset!,
+                        offsetCallback: widget.offsetCallback!,
+                        maxItems: widget.totalCount,
+                      ),
+                    if (widget.rightWidget != null)
+                      Positioned(right: 0, child: widget.rightWidget!()),
                     if (widget.resultsTable != null)
                       Positioned(
                         right: 0,
@@ -218,6 +201,9 @@ class _SearchPageState extends State<SearchPage> {
     }
 
     if (isMobile(context)) {
+      if (widget.isNested) {
+        return Column(children: [main]);
+      }
       if (mobileDrawerShown) {
         return Column(
           children: [
@@ -274,7 +260,7 @@ class _SearchPageState extends State<SearchPage> {
                       mobileDrawerShown = true;
                     });
                   },
-                  icon: const Icon(Icons.menu),
+                  icon: const Icon(Icons.filter_list),
                 ),
               ],
             ),

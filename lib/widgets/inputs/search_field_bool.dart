@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:transportia/widgets/util/sub_text.dart';
 
 class InputBoolField extends StatelessWidget {
   final String label;
+  final String? subtitle;
   final bool? value;
   final ValueChanged<bool?> onChanged;
   final VoidCallback? onPostLoad;
@@ -14,6 +16,7 @@ class InputBoolField extends StatelessWidget {
     required this.onChanged,
     this.onPostLoad,
     this.tristate = false,
+    this.subtitle,
   });
 
   @override
@@ -29,7 +32,16 @@ class InputBoolField extends StatelessWidget {
           },
         ),
         const SizedBox(width: 4),
-        Text(label),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label),
+              const SizedBox(height: 4),
+              if (subtitle != null) SubText(subtitle!),
+            ],
+          ),
+        ),
       ],
     );
   }

@@ -18,7 +18,13 @@ Future<ApiBtLivery?> showLiverySearchPrompt({
       children: [
         LiveryView(livery: livery),
         const SizedBox(width: 8),
-        Text(livery.name),
+        Expanded(
+          child: Text(
+            livery.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
       ],
     ),
   );

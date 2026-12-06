@@ -1,46 +1,24 @@
 import 'package:flutter/material.dart';
 
 import 'package:transportia/api/bus_photo_details.dart';
-import 'package:transportia/api/bt_livery.dart';
-import 'package:transportia/api/bt_vehicle.dart';
-import 'package:transportia/api/bt_vehicle_type.dart';
 import 'package:transportia/api/photo.dart';
-import 'package:transportia/api/tx_line.dart';
-import 'package:transportia/api/tx_operator.dart';
-import 'package:transportia/api/user.dart';
 
 import 'package:transportia/widgets/inputs/search_filtering/filter_type.dart';
+import 'package:transportia/widgets/inputs/search_filtering/main_obj.dart';
 
 import 'package:transportia/widgets/lists/photo_list.dart';
 import 'package:transportia/widgets/util/fully_search_page.dart';
 
 class BusPhotoSearchPage extends StatelessWidget {
-  final String? query;
-
-  final ApiBtLivery? livery;
-  final ApiBtVehicleType? vehicleType;
-  final ApiBtVehicle? vehicle;
-  final ApiUser? author;
-  final ApiTxLine? route;
-  final ApiTxOperator? operator;
+  final SearchFilters? filters;
   final bool isNested;
 
-  const BusPhotoSearchPage({
-    super.key,
-    this.query,
-    this.livery,
-    this.vehicleType,
-    this.vehicle,
-    this.author,
-    this.route,
-    this.isNested = false,
-    this.operator,
-  });
+  const BusPhotoSearchPage({super.key, this.isNested = false, this.filters});
 
   @override
   Widget build(BuildContext context) {
     return FullySearchPage<ApiPhoto>(
-      searchHint: "Search",
+      searchHint: "Search bus photos...",
       filters: [
         SearchFilter.livery,
         SearchFilter.vehicleType,
@@ -49,19 +27,12 @@ class BusPhotoSearchPage extends StatelessWidget {
         SearchFilter.operator,
         SearchFilter.author,
         SearchFilter.vehicleMatched,
+        SearchFilter.photoUnique,
       ],
-      initFilters: (filters) {
-        filters.query = query;
-        filters.livery = livery;
-        filters.vehicleType = vehicleType;
-        filters.vehicle = vehicle;
-        filters.author = author;
-        filters.route = route;
-        filters.operator = operator;
-      },
+      prefilFilters: filters,
       orderByType: OrderByType.photo,
-      query: (filters) async {
-        final photos = await ApiBusPhotoDetails.fetchAll(
+      queryPaginated: (filters) async {
+        return await ApiBusPhotoDetails.fetchAll(
           search: filters.query == null || filters.query!.isEmpty
               ? null
               : filters.query,
@@ -73,12 +44,9 @@ class BusPhotoSearchPage extends StatelessWidget {
           bdRoute: filters.route?.txId.toString(),
           bdOperatorId: filters.operator?.nationalCode,
           offset: filters.offset,
+          unique: filters.unique,
           orderBy: filters.orderBy,
         );
-
-        return photos
-            .skip(photos.length > 50 ? photos.length - 50 : 0)
-            .toList();
       },
       isNested: isNested,
       nestedExternalLink: (query) => "/photos?$query",

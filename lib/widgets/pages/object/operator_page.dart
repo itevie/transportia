@@ -8,6 +8,7 @@ import 'package:transportia/api/comment.dart';
 import 'package:transportia/api/photo.dart';
 import 'package:transportia/api/tx_line.dart';
 import 'package:transportia/api/tx_operator.dart';
+import 'package:transportia/widgets/inputs/search_filtering/main_obj.dart';
 import 'package:transportia/widgets/lists/operator_liveries.dart';
 import 'package:transportia/widgets/lists/operator_vehicle_tyes.dart';
 import 'package:transportia/widgets/lists/photo_list.dart';
@@ -51,7 +52,7 @@ class _OperatorPageState extends State<OperatorPage> {
     if (!mounted) return;
 
     setState(() {
-      lines = loadedLines;
+      lines = loadedLines.items;
     });
   }
 
@@ -95,7 +96,7 @@ class _OperatorPageState extends State<OperatorPage> {
                 icon: Icons.directions_bus,
                 child: VehicleSearchPage(
                   isNested: true,
-                  operator: widget.operator,
+                  filters: SearchFilters(operator: widget.operator),
                 ),
               ),
               if (widget.operator.nationalCode != null) ...[
@@ -139,7 +140,7 @@ class _OperatorPageState extends State<OperatorPage> {
                 icon: Icons.camera,
                 child: BusPhotoSearchPage(
                   isNested: true,
-                  operator: widget.operator,
+                  filters: SearchFilters(operator: widget.operator),
                 ),
               ),
             ],

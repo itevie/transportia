@@ -18,7 +18,7 @@ class CardInput extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       child: Padding(
-        padding: EdgeInsetsGeometry.all(4),
+        padding: EdgeInsetsGeometry.all(8),
         child: Row(
           children: [
             if (icon != null) ...[Icon(icon), const SizedBox(width: 8)],

@@ -1,43 +1,44 @@
 import 'package:transportia/api/api.dart';
-import 'package:transportia/api/tram.dart';
-import 'package:transportia/api/tram_livery.dart';
-import 'package:transportia/api/tram_type.dart';
-import 'package:transportia/api/tram_operator.dart';
+import 'package:transportia/api/paginated_response.dart';
+import 'package:transportia/api/train.dart';
+import 'package:transportia/api/train_livery.dart';
+import 'package:transportia/api/train_class.dart';
+import 'package:transportia/api/train_operator.dart';
 import 'package:transportia/api/photo.dart';
 import 'package:transportia/constants.dart';
 
-class ApiTramPhotoDetails {
+class ApiTrainPhotoDetails {
   final int photoId;
 
   final int id;
   final int? matchedVehicleId;
-  final ApiTram? matchedVehicle;
+  final ApiTrain? matchedVehicle;
   final bool overrideMatch;
   final String? fleet;
   final int? liveryId;
-  final ApiTramLivery? livery;
-  final int? vehicleTypeId;
-  final ApiTramType? vehicleType;
+  final ApiTrainLivery? livery;
+  final int? classId;
+  final ApiTrainClass? classObj;
   final int? operatorId;
-  final ApiTramOperator? operator;
+  final ApiTrainOperator? operator;
 
   String? get dFleet => overrideMatch
       ? (fleet ?? matchedVehicle?.fleet)
       : (matchedVehicle?.fleet ?? fleet);
 
-  ApiTramLivery? get dLivery => overrideMatch
+  ApiTrainLivery? get dLivery => overrideMatch
       ? (livery ?? matchedVehicle?.livery)
       : (matchedVehicle?.livery ?? livery);
 
-  ApiTramType? get dVehicleType => overrideMatch
-      ? (vehicleType ?? matchedVehicle?.tramType)
-      : (matchedVehicle?.tramType ?? vehicleType);
+  ApiTrainClass? get dVehicleType => overrideMatch
+      ? (classObj ?? matchedVehicle?.classObj)
+      : (matchedVehicle?.classObj ?? classObj);
 
-  ApiTramOperator? get dOperator => overrideMatch
+  ApiTrainOperator? get dOperator => overrideMatch
       ? (operator ?? matchedVehicle?.operator)
       : (matchedVehicle?.operator ?? operator);
 
-  ApiTramPhotoDetails({
+  ApiTrainPhotoDetails({
     required this.id,
     required this.matchedVehicleId,
     required this.matchedVehicle,
@@ -45,39 +46,43 @@ class ApiTramPhotoDetails {
     required this.fleet,
     required this.liveryId,
     required this.livery,
-    required this.vehicleTypeId,
-    required this.vehicleType,
+    required this.classId,
+    required this.classObj,
     required this.operatorId,
     required this.operator,
     required this.photoId,
   });
 
-  factory ApiTramPhotoDetails.fromJson(Map<String, dynamic> json, int photoId) {
-    return ApiTramPhotoDetails(
+  factory ApiTrainPhotoDetails.fromJson(
+    Map<String, dynamic> json,
+    int photoId,
+  ) {
+    return ApiTrainPhotoDetails(
       photoId: photoId,
       id: json["id"],
       matchedVehicleId: json["matched_vehicle_id"],
       matchedVehicle: json["matched_vehicle"] == null
           ? null
-          : ApiTram.fromJson(json["matched_vehicle"]),
+          : ApiTrain.fromJson(json["matched_vehicle"]),
       overrideMatch: json["override_match"],
       fleet: json["fleet"],
       liveryId: json["livery_id"],
       livery: json["livery"] == null
           ? null
-          : ApiTramLivery.fromJson(json["livery"]),
-      vehicleTypeId: json["vehicle_type_id"],
-      vehicleType: json["vehicle_type"] == null
+          : ApiTrainLivery.fromJson(json["livery"]),
+      classId: json["class_id"],
+      classObj: json["class_obj"] == null
           ? null
-          : ApiTramType.fromJson(json["vehicle_type"]),
+          : ApiTrainClass.fromJson(json["class_obj"]),
       operatorId: json["operator_id"],
       operator: json["operator"] == null
           ? null
-          : ApiTramOperator.fromJson(json["operator"]),
+          : ApiTrainOperator.fromJson(json["operator"]),
     );
   }
 
-  static Future<List<ApiPhoto>> fetchAll({
+  static Future<ApiPaginationResponse<ApiPhoto>> fetchAll(
+    bool isTram, {
     int? id,
     int? authorId,
     String? title,
@@ -85,10 +90,11 @@ class ApiTramPhotoDetails {
     String? search,
     String? tdFleet,
     int? tdLiveryId,
-    int? tdVehicleTypeId,
+    int? tdClassId,
     int? tdOperatorId,
     int? tdVehicleId,
     bool? tdHasMatchedVehicle,
+    String? unique,
     int? pageLength = pageSize,
     PhotoOrderBy? orderBy,
     int? offset,
@@ -98,13 +104,17 @@ class ApiTramPhotoDetails {
     var parts = [
       ("id", id?.toString()),
       ("author_id", authorId?.toString()),
-      ("photo_type", PhotoType.tram.value.toString()),
+      (
+        "photo_type",
+        (isTram ? PhotoType.tram : PhotoType.train).value.toString(),
+      ),
       ("title", title),
       ("description", description),
+      ("unique", unique),
       ("search", search),
       ("td_fleet", tdFleet),
       ("td_livery_id", tdLiveryId?.toString()),
-      ("td_vehicle_type_id", tdVehicleTypeId?.toString()),
+      ("td_vehicle_type_id", tdClassId?.toString()),
       ("td_operator_id", tdOperatorId?.toString()),
       ("td_vehicle_id", tdVehicleId?.toString()),
       ("td_has_matched_vehicle", tdHasMatchedVehicle?.toString()),
@@ -120,7 +130,7 @@ class ApiTramPhotoDetails {
 
     final data = await Api().get("/photos$query");
 
-    return (data as List).map((json) => ApiPhoto.fromJson(json)).toList();
+    return ApiPaginationResponse<ApiPhoto>.fromJson(data, ApiPhoto.fromJson);
   }
 
   Future<void> updateDetails({
@@ -128,7 +138,7 @@ class ApiTramPhotoDetails {
     bool? overrideMatch,
     String? fleet,
     int? liveryId,
-    int? vehicleTypeId,
+    int? classId,
     int? operatorId,
   }) async {
     final body = <String, dynamic>{};
@@ -150,13 +160,13 @@ class ApiTramPhotoDetails {
     // }
 
     // if (vehicleTypeId != null) {
-    body["vehicle_type_id"] = vehicleTypeId;
+    body["class_id"] = classId;
     // }
 
     // if (operatorId != null) {
     body["operator_id"] = operatorId;
     // }
 
-    await Api().patch("/photos/$photoId/tram-details", body);
+    await Api().patch("/photos/$photoId/train-details", body);
   }
 }

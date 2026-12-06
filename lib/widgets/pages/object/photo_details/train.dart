@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:transportia/api/photo.dart';
-import 'package:transportia/api/tram.dart';
-import 'package:transportia/api/tram_livery.dart';
-import 'package:transportia/api/tram_operator.dart';
-import 'package:transportia/api/tram_type.dart';
-import 'package:transportia/widgets/prompts/tram.dart';
-import 'package:transportia/widgets/prompts/tram_operator.dart';
-import 'package:transportia/widgets/prompts/tram_type.dart';
+import 'package:transportia/api/train.dart';
+import 'package:transportia/api/train_livery.dart';
+import 'package:transportia/api/train_operator.dart';
+import 'package:transportia/api/train_class.dart';
+import 'package:transportia/widgets/prompts/train.dart';
+import 'package:transportia/widgets/prompts/train_operator.dart';
+import 'package:transportia/widgets/prompts/train_class.dart';
 import 'package:transportia/widgets/inputs/search_field.dart';
 import 'package:transportia/widgets/util/detail_chip.dart';
 
-class TramPhotoDetailsBit extends StatefulWidget {
+class TrainPhotoDetailsBit extends StatefulWidget {
   final ApiPhoto photo;
   final bool isEditing;
   final VoidCallback cancelEdit;
 
-  const TramPhotoDetailsBit({
+  const TrainPhotoDetailsBit({
     super.key,
     required this.photo,
     required this.isEditing,
@@ -23,18 +23,18 @@ class TramPhotoDetailsBit extends StatefulWidget {
   });
 
   @override
-  State<TramPhotoDetailsBit> createState() => TramPhotoDetailsBitState();
+  State<TrainPhotoDetailsBit> createState() => TrainPhotoDetailsBitState();
 }
 
-class TramPhotoDetailsBitState extends State<TramPhotoDetailsBit> {
+class TrainPhotoDetailsBitState extends State<TrainPhotoDetailsBit> {
   late ApiPhoto photo;
 
   late TextEditingController fleet;
 
-  ApiTramType? vt;
-  ApiTramLivery? livery;
-  ApiTramOperator? operator;
-  ApiTram? vehicle;
+  ApiTrainClass? vt;
+  ApiTrainLivery? livery;
+  ApiTrainOperator? operator;
+  ApiTrain? vehicle;
 
   bool overwriteMatched = false;
 
@@ -46,18 +46,18 @@ class TramPhotoDetailsBitState extends State<TramPhotoDetailsBit> {
 
     fleet = TextEditingController();
 
-    fleet.text = photo.tram?.fleet ?? "";
-    vt = photo.tram?.vehicleType;
-    livery = photo.tram?.livery;
-    operator = photo.tram?.operator;
-    vehicle = photo.tram?.matchedVehicle;
-    overwriteMatched = photo.tram?.overrideMatch ?? false;
+    fleet.text = photo.train?.fleet ?? "";
+    vt = photo.train?.classObj;
+    livery = photo.train?.livery;
+    operator = photo.train?.operator;
+    vehicle = photo.train?.matchedVehicle;
+    overwriteMatched = photo.train?.overrideMatch ?? false;
   }
 
   void save() async {
-    await photo.tram!.updateDetails(
+    await photo.train!.updateDetails(
       fleet: fleet.text.isEmpty ? null : fleet.text,
-      vehicleTypeId: vt?.id,
+      classId: vt?.id,
       operatorId: operator?.id,
       overrideMatch: overwriteMatched,
       matchedVehicleId: vehicle?.id,
@@ -74,7 +74,7 @@ class TramPhotoDetailsBitState extends State<TramPhotoDetailsBit> {
 
   @override
   Widget build(BuildContext context) {
-    final details = photo.tram!;
+    final details = photo.train!;
 
     if (widget.isEditing) {
       return Column(
@@ -97,9 +97,9 @@ class TramPhotoDetailsBitState extends State<TramPhotoDetailsBit> {
           // ),
           // const SizedBox(height: 4),
           InputSelectionField(
-            label: "Vehicle Type",
+            label: "Class",
             value: vt,
-            onSearch: showTramTypeSearchPrompt,
+            onSearch: showTrainClassSearchPrompt,
             displayValue: (v) => v.name,
             onChanged: (v) {
               setState(() {
@@ -111,7 +111,7 @@ class TramPhotoDetailsBitState extends State<TramPhotoDetailsBit> {
           InputSelectionField(
             label: "Operator",
             value: operator,
-            onSearch: showTramOperatorSearchPrompt,
+            onSearch: showTrainOperatorSearchPrompt,
             displayValue: (v) => v.name,
             onChanged: (v) {
               setState(() {
@@ -123,7 +123,7 @@ class TramPhotoDetailsBitState extends State<TramPhotoDetailsBit> {
           InputSelectionField(
             label: "Vehicle",
             value: vehicle,
-            onSearch: showTramSearchPrompt,
+            onSearch: showTrainSearchPrompt,
             displayValue: (v) => v.displayName,
             onChanged: (v) {
               setState(() {
@@ -169,7 +169,7 @@ class TramPhotoDetailsBitState extends State<TramPhotoDetailsBit> {
           const SizedBox(height: 4),
           DetailChip(
             contents: Text(details.dVehicleType?.name ?? ""),
-            icon: Icons.tram,
+            icon: Icons.train,
             onClick: () {},
           ),
         ],

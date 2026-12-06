@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:transportia/api/paginated_response.dart';
 import 'package:transportia/api/photo.dart';
+import 'package:transportia/routing.dart';
 import 'package:transportia/util/async_widget_thing.dart';
 import 'package:transportia/widgets/inputs/search_filtering/filter_type.dart';
 import 'package:transportia/widgets/inputs/search_filtering/filter_widget.dart';
@@ -12,14 +14,19 @@ enum OrderByType { photo }
 class FullySearchPage<T> extends StatefulWidget {
   final String searchHint;
   final List<SearchFilter> filters;
-  final Future<List<T>> Function(SearchFilters filter) query;
+  final Future<List<T>> Function(SearchFilters filter)? query;
+  final Future<ApiPaginationResponse<T>> Function(SearchFilters filter)?
+  queryPaginated;
   final void Function(SearchFilters filters)? initFilters;
+  final SearchFilters? prefilFilters;
   final Widget Function(List<T> results) results;
   final Widget Function(List<T> results)? resultsTable;
   final VoidCallback? createCallback;
   final bool isNested;
   final String Function(String)? nestedExternalLink;
   final OrderByType? orderByType;
+  final Widget Function(SearchFilters filters, VoidCallback reload)?
+  rightWidget;
 
   const FullySearchPage({
     super.key,
@@ -28,11 +35,14 @@ class FullySearchPage<T> extends StatefulWidget {
     required this.results,
     this.resultsTable,
     this.initFilters,
-    required this.query,
+    this.query,
     this.createCallback,
     this.isNested = false,
     this.nestedExternalLink,
     this.orderByType,
+    this.queryPaginated,
+    this.rightWidget,
+    this.prefilFilters,
   });
 
   @override
@@ -40,37 +50,69 @@ class FullySearchPage<T> extends StatefulWidget {
 }
 
 class _FullySearchPageState<T> extends State<FullySearchPage<T>> {
-  final filters = SearchFilters();
+  SearchFilters filters = SearchFilters();
   List<T> results = [];
   bool loading = false;
+  int? totalCount;
   AsyncWidgetThingResponse asyncThing = AsyncWidgetThingResponse();
 
   @override
   void initState() {
     super.initState();
 
+    if (widget.prefilFilters != null) {
+      filters = widget.prefilFilters!;
+    }
+
     if (widget.initFilters != null) {
       widget.initFilters!(filters);
     }
 
-    load();
+    addPostLoad();
   }
 
   void load() async {
-    final results = await handleAsync(
-      "Fetch",
-      widget.query(filters),
-      callback: (v) {
-        setState(() {
-          asyncThing = v;
-        });
-      },
-    );
+    List<T>? results;
+    int? count;
+
+    replaceQuery(context, filters.toQueryString());
+
+    if (widget.queryPaginated != null) {
+      final result = await handleAsync(
+        "Fetch",
+        widget.queryPaginated!(filters),
+        callback: (v) {
+          setState(() {
+            asyncThing = v;
+          });
+        },
+      );
+
+      if (result != null) {
+        results = result.items;
+        count = result.totalCount;
+      }
+    } else {
+      final result = await handleAsync(
+        "Fetch",
+        widget.query!(filters),
+        callback: (v) {
+          setState(() {
+            asyncThing = v;
+          });
+        },
+      );
+
+      if (result != null) {
+        results = result;
+      }
+    }
 
     if (results == null) return;
 
     setState(() {
-      this.results = results;
+      this.results = results!;
+      totalCount = count;
     });
   }
 
@@ -112,12 +154,14 @@ class _FullySearchPageState<T> extends State<FullySearchPage<T>> {
     }
 
     return SearchPage(
-      searchHint: "Search by fleet or reg...",
+      searchHint: widget.searchHint,
       prefilledQuery: filters.query,
       isNested: widget.isNested,
       nestedExternalLink: widget.nestedExternalLink != null
           ? () {
-              return widget.nestedExternalLink!(filters.toQueryString());
+              return widget.nestedExternalLink!(
+                Uri(queryParameters: filters.toQueryString()).query,
+              );
             }
           : null,
       onSearch: (v) {
@@ -132,6 +176,12 @@ class _FullySearchPageState<T> extends State<FullySearchPage<T>> {
       loading: asyncThing.loading,
       error: asyncThing.error,
       currentOffset: filters.offset,
+      totalCount: totalCount,
+      rightWidget: widget.rightWidget == null
+          ? null
+          : () {
+              return widget.rightWidget!(filters, load);
+            },
       offsetCallback: (offset) {
         setState(() {
           filters.offset = offset;

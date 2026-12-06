@@ -2,12 +2,15 @@ import 'package:dawn_ui_flutter/prompts/confirm.dart';
 import 'package:flutter/material.dart';
 import 'package:transportia/api/bt_vehicle.dart';
 import 'package:transportia/api/checklist.dart';
+import 'package:transportia/api/train.dart';
+import 'package:transportia/api/train_operator.dart';
 import 'package:transportia/api/tx_line.dart';
 import 'package:transportia/api/tx_operator.dart';
 import 'package:transportia/widgets/prompts/big_button_selector.dart';
 import 'package:transportia/widgets/prompts/operator_search.dart';
 import 'package:transportia/widgets/prompts/route_search.dart';
 import 'package:transportia/widgets/prompts/service_presets.dart';
+import 'package:transportia/widgets/prompts/train_operator.dart';
 import 'package:transportia/widgets/prompts/vehicle_search.dart';
 import 'package:transportia/widgets/util/toasts.dart';
 
@@ -50,7 +53,7 @@ Future<void> checklistAddFully(
         },
       ),
       BigButtonOption(
-        icon: Icons.route,
+        icon: Icons.directions_bus,
         label: "Vehicle",
         onPressed: () async {
           await checklistAddVehicle(context, checklist, reload: reload);
@@ -61,6 +64,16 @@ Future<void> checklistAddFully(
         label: "Operator Preset",
         onPressed: () async {
           await checklistAddVehiclePreset(context, checklist, reload: reload);
+        },
+      ),
+    ]);
+  } else if (checklist.checklistType == ChecklistType.tram) {
+    await showBigButtonPrompt(context, "What to add?", [
+      BigButtonOption(
+        icon: Icons.business,
+        label: "Operator",
+        onPressed: () async {
+          await checklistAddTramOperator(context, checklist, reload: reload);
         },
       ),
     ]);
@@ -93,7 +106,7 @@ Future<void> checklistAddServiceOperator(
     const Text("Add Lines?"),
     Text(
       "Are you sure you want to add "
-      "${lines.length} lines from "
+      "${lines.items.length} lines from "
       "${operator.shortName} (${operator.nationalCode}) "
       "to the ${checklist.title} checklist?",
     ),
@@ -106,7 +119,7 @@ Future<void> checklistAddServiceOperator(
   showSuccessToast(
     // ignore: use_build_context_synchronously
     context,
-    "Added ${lines.length} services!",
+    "Added ${lines.items.length} services!",
   );
 
   reload?.call();
@@ -138,7 +151,7 @@ Future<void> checklistAddVehicleOperator(
     const Text("Add Vehicles?"),
     Text(
       "Are you sure you want to add "
-      "${vehicles.length} vehicles from "
+      "${vehicles.items.length} vehicles from "
       "${operator.shortName} (${operator.nationalCode}) "
       "to the ${checklist.title} checklist?",
     ),
@@ -151,7 +164,52 @@ Future<void> checklistAddVehicleOperator(
   showSuccessToast(
     // ignore: use_build_context_synchronously
     context,
-    "Added ${vehicles.length} services!",
+    "Added ${vehicles.items.length} vehicles!",
+  );
+
+  reload?.call();
+}
+
+Future<void> checklistAddTramOperator(
+  BuildContext context,
+  ApiChecklist checklist, {
+  VoidCallback? reload,
+  ApiTrainOperator? foperator,
+}) async {
+  final operator =
+      foperator ??
+      await showTrainOperatorSearchPrompt(
+        // ignore: use_build_context_synchronously
+        context: context,
+      );
+
+  if (operator == null) return;
+
+  final vehicles = await ApiTrain.search(
+    operatorId: operator.id,
+    pageLength: 1000,
+  );
+
+  final confirmed = await showConfirmPrompt(
+    // ignore: use_build_context_synchronously
+    context,
+    const Text("Add Vehicles?"),
+    Text(
+      "Are you sure you want to add "
+      "${vehicles.length} vehicles from "
+      "${operator.name} "
+      "to the ${checklist.title} checklist?",
+    ),
+  );
+
+  if (!confirmed) return;
+
+  await checklist.addOperator(operator.id.toString());
+
+  showSuccessToast(
+    // ignore: use_build_context_synchronously
+    context,
+    "Added ${vehicles.length} trams!",
   );
 
   reload?.call();

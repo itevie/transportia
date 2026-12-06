@@ -54,7 +54,33 @@ void main() async {
     }
   });
 
-  runApp(const MainApp());
+  runApp(MainApp());
+  // runApp(const MobilePreview(child: MainApp()));
+}
+
+class MobilePreview extends StatelessWidget {
+  final Widget child;
+
+  const MobilePreview({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: SizedBox(
+        width: 360,
+        height: 780,
+        child: ClipRect(
+          child: MediaQuery(
+            data: const MediaQueryData(
+              size: Size(360, 780),
+              devicePixelRatio: 3,
+            ),
+            child: Theme(data: ThemeData.dark(), child: child),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class MainApp extends StatelessWidget {
@@ -72,6 +98,7 @@ class MainApp extends StatelessWidget {
         theme: ThemeData(
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         ),
+        themeMode: ThemeMode.dark,
         darkTheme: ThemeData(
           colorScheme: ColorScheme.fromSeed(
             seedColor: Colors.deepPurple,
@@ -98,7 +125,6 @@ class TransportiaShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (isMobile(context)) return MobileTransportiaShell(child: child);
     showError = (error) {
       final title = error is ApiHttpException
           ? '${(error).statusCode} - ${(error).statusMessage}'
@@ -110,6 +136,8 @@ class TransportiaShell extends StatelessWidget {
 
       showErrorToast(context, title, message);
     };
+
+    if (isMobile(context)) return MobileTransportiaShell(child: child);
 
     final user = context.watch<CurrentUserStore>();
     final currentPath = GoRouterState.of(context).uri.path;
@@ -130,7 +158,8 @@ class TransportiaShell extends StatelessWidget {
       '/checklists' => 'Your Checklists',
       '/tools' => "Transportia Tools",
       '/vehicles' => "Bus Search",
-      '/trams' => "Tram Search",
+      '/trams' => "Train Search",
+      "/train-photos" => "Train Photos",
       "/settings" => "Settings",
       _ => "Transportia",
     };
@@ -162,6 +191,9 @@ class TransportiaShell extends StatelessWidget {
       },
       child: Scaffold(
         appBar: AppBar(
+          scrolledUnderElevation: 0,
+          surfaceTintColor: Colors.transparent,
+          backgroundColor: Theme.of(context).colorScheme.surface,
           title: Row(
             children: [
               // if (currentPath != '/' && currentPage != null)
@@ -209,7 +241,10 @@ class TransportiaShell extends StatelessWidget {
               },
               label: Text(user.loggedIn ? user.user?.username ?? "" : 'Log In'),
               icon: user.loggedIn
-                  ? ProfilePicture(usage: ProfilePictureUsage.tiny)
+                  ? ProfilePicture(
+                      url: user.user?.pfp,
+                      usage: ProfilePictureUsage.tiny,
+                    )
                   : const Icon(Icons.login),
             ),
           ],
@@ -231,7 +266,14 @@ class TransportiaShell extends StatelessWidget {
                         ),
                       ),
                     ),
-                    ...sidebarEntries.map((x) => x.renderDrawer(context)),
+                    ...sidebarEntries.map(
+                      (x) => x.renderDrawer(
+                        context,
+                        // callback: isMobile(context)
+                        //     ? () => Navigator.pop(context)
+                        //     : null,
+                      ),
+                    ),
                     // makeSideBar(Icons.home, 'Home', '/'),
                     // makeSideBar(Icons.forum, 'Forum', '/forums'),
                     // Divider(),

@@ -5,6 +5,7 @@ import 'package:transportia/api/comment.dart';
 import 'package:transportia/api/favourites.dart';
 import 'package:transportia/api/model_bus.dart';
 import 'package:transportia/api/photo.dart';
+import 'package:transportia/widgets/inputs/search_filtering/main_obj.dart';
 import 'package:transportia/widgets/util/cm_base.dart';
 import 'package:transportia/widgets/lists/model_bus_list.dart';
 import 'package:transportia/widgets/pages/search/bus_photo_search_page.dart';
@@ -132,7 +133,7 @@ class _VehicleTypePageState extends State<VehicleTypePage> {
                 icon: Icons.camera,
                 child: BusPhotoSearchPage(
                   isNested: true,
-                  vehicleType: vehicleType,
+                  filters: SearchFilters(vehicleType: vehicleType),
                 ),
               ),
               AppTab(
@@ -141,7 +142,7 @@ class _VehicleTypePageState extends State<VehicleTypePage> {
                 icon: Icons.camera,
                 child: VehicleSearchPage(
                   isNested: true,
-                  vehicleType: vehicleType,
+                  filters: SearchFilters(vehicleType: vehicleType),
                 ),
               ),
               // AppTab(
@@ -172,7 +173,9 @@ class _VehicleTypePageState extends State<VehicleTypePage> {
                       const SizedBox(height: 8),
                       Expanded(
                         child: SingleChildScrollView(
-                          child: ModelBusList(modelBuses: potentialModels),
+                          child: ModelBusList(
+                            modelBuses: withOwnerships(potentialModels),
+                          ),
                         ),
                       ),
                     ],

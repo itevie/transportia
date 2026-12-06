@@ -3,6 +3,7 @@ import 'package:transportia/api/bt_livery.dart';
 import 'package:transportia/api/comment.dart';
 import 'package:transportia/api/model_bus.dart';
 import 'package:transportia/api/photo.dart';
+import 'package:transportia/widgets/inputs/search_filtering/main_obj.dart';
 import 'package:transportia/widgets/lists/model_bus_list.dart';
 import 'package:transportia/widgets/pages/search/bus_photo_search_page.dart';
 import 'package:transportia/widgets/pages/search/vehicle_search.dart';
@@ -121,13 +122,19 @@ class _LiveryPageState extends State<LiveryPage> {
                 id: "photos",
                 name: "Photos",
                 icon: Icons.camera,
-                child: BusPhotoSearchPage(isNested: true, livery: livery),
+                child: BusPhotoSearchPage(
+                  isNested: true,
+                  filters: SearchFilters(livery: livery),
+                ),
               ),
               AppTab(
                 id: "vehicles",
                 name: "Vehicles",
                 icon: Icons.camera,
-                child: VehicleSearchPage(isNested: true, livery: livery),
+                child: VehicleSearchPage(
+                  isNested: true,
+                  filters: SearchFilters(livery: livery),
+                ),
               ),
               // AppTab(
               //   id: "comments",
@@ -157,7 +164,9 @@ class _LiveryPageState extends State<LiveryPage> {
                       const SizedBox(height: 8),
                       Expanded(
                         child: SingleChildScrollView(
-                          child: ModelBusList(modelBuses: potentialModels),
+                          child: ModelBusList(
+                            modelBuses: withOwnerships(potentialModels),
+                          ),
                         ),
                       ),
                     ],

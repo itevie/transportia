@@ -58,6 +58,18 @@ class _ServiceChecklistsState extends State<ServiceChecklists> {
                 ),
                 const SizedBox(height: 8),
 
+                if (checklists.isEmpty)
+                  SizedBox(
+                    height: MediaQuery.sizeOf(context).height * 0.7,
+                    width: 500,
+                    child: Center(
+                      child: Text(
+                        "Welcome to checklists! These allow you to keep track of which routes you've been on, which vehicles you've seen / rode, etc! Click on the + button on the bottom to create one!",
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+
                 ...checklists.map((x) {
                   final count = x.itemCount;
                   final completed = x.completedItemCount;
@@ -67,14 +79,24 @@ class _ServiceChecklistsState extends State<ServiceChecklists> {
                       onTap: () =>
                           context.pushReplacement("/checklist/${x.id}"),
                       leading: Icon(x.checklistType.icon),
-                      title: Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
+                      title: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(x.title),
-                          const SizedBox(width: 4),
-                          SubText("$completed/$count"),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Text(x.title),
+                              const SizedBox(width: 4),
+                              SubText("$completed/$count"),
+                            ],
+                          ),
+                          if (x.description != null) ...[
+                            const SizedBox(height: 4),
+                            SubText(x.description!),
+                          ],
                         ],
                       ),
+
                       trailing: const Icon(Icons.chevron_right),
                     ),
                   );

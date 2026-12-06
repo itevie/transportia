@@ -5,13 +5,15 @@ import 'package:transportia/api/bt_vehicle.dart';
 import 'package:transportia/api/favourites.dart';
 import 'package:transportia/api/favourites_group.dart';
 import 'package:transportia/api/photo.dart';
-import 'package:transportia/api/tram.dart';
+import 'package:transportia/api/train.dart';
 import 'package:transportia/api/user.dart';
 import 'package:transportia/stores/current_user_store.dart';
 import 'package:transportia/theme.dart';
+import 'package:transportia/util/mobile.dart';
+import 'package:transportia/util/util.dart';
 import 'package:transportia/widgets/inputs/search_dropdown.dart';
 import 'package:transportia/widgets/lists/photo_list.dart';
-import 'package:transportia/widgets/lists/tram_list.dart';
+import 'package:transportia/widgets/lists/train_list.dart';
 import 'package:transportia/widgets/lists/vehicle_list.dart';
 
 class FavouritesPageNew extends StatefulWidget {
@@ -188,9 +190,9 @@ class _FavouritesPageNewState extends State<FavouritesPageNew> {
             .map((favourite) => ApiBtVehicle.fromJson(favourite.object))
             .toList(),
       ),
-      FavouriteType.tram => TramList(
+      FavouriteType.tram => TrainList(
         vehicles: favourites
-            .map((favourite) => ApiTram.fromJson(favourite.object))
+            .map((favourite) => ApiTrain.fromJson(favourite.object))
             .toList(),
       ),
       _ => Center(child: Text('$selected not implemented yet')),
@@ -254,38 +256,44 @@ class _FavouritesPageNewState extends State<FavouritesPageNew> {
         ? null
         : loaded[selected]?[currentGroup!];
 
+    final title = Text(
+      '${widget.user != null ? "${widget.user!.username}'s" : "Your"} ${selected.apiValue} Favourites',
+    );
+
     return Column(
       children: [
         Padding(
           padding: const EdgeInsets.all(8),
-          child: Row(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (currentGroup != null)
-                IconButton(
-                  onPressed: () {
-                    ++_requestId;
+              Row(
+                children: [
+                  if (currentGroup != null)
+                    IconButton(
+                      onPressed: () {
+                        ++_requestId;
 
-                    setState(() {
-                      currentGroup = null;
-                      isLoading = false;
-                    });
-                  },
-                  icon: const Icon(Icons.arrow_back),
-                ),
-              Expanded(
-                child: Text(
-                  '${widget.user != null ? "${widget.user!.username}'s" : "Your"} ${selected.apiValue} Favourites',
-                ),
-              ),
-              SizedBox(
-                width: 250,
-                child: InputDropdownField<FavouriteType>(
-                  label: 'Type',
-                  onChanged: changeType,
-                  items: FavouriteType.values,
-                  displayName: (type) => type.apiValue,
-                  selected: selected,
-                ),
+                        setState(() {
+                          currentGroup = null;
+                          isLoading = false;
+                        });
+                      },
+                      icon: const Icon(Icons.arrow_back),
+                    ),
+                  if (!isMobile(context)) Expanded(child: title) else Spacer(),
+                  SizedBox(
+                    width: 250,
+                    child: InputDropdownField<FavouriteType>(
+                      label: 'Type',
+                      onChanged: changeType,
+                      items: FavouriteType.values,
+                      displayName: (type) => type.apiValue,
+                      selected: selected,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

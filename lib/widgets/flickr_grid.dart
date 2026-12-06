@@ -1,6 +1,7 @@
 import 'package:dawn_ui_flutter/util.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
+import 'package:transportia/theme.dart';
 import 'package:transportia/util/flickr.dart';
 
 class FlickrGrid extends StatelessWidget {
@@ -30,8 +31,8 @@ class FlickrGrid extends StatelessWidget {
           padding: const EdgeInsets.all(8),
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 4,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: responsiveGridColumns(context),
             crossAxisSpacing: 8,
             mainAxisSpacing: 8,
             childAspectRatio: 4 / 3,

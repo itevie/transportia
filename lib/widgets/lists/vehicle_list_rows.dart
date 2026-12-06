@@ -37,8 +37,20 @@ class VehicleListRows extends StatelessWidget {
             context.go("/operator/${v.operator?.id}");
           },
         ),
-        ('Vehicle Type', null, null),
-        ('Livery', null, null),
+        (
+          'Vehicle Type',
+          null,
+          (v) {
+            context.go("/vehicle-type/${v.vehicleType?.id}");
+          },
+        ),
+        (
+          'Livery',
+          null,
+          (v) {
+            context.go("/livery/${v.livery?.id}");
+          },
+        ),
         ('Badges', 70, null),
         ('Actions', 60, null),
       ],

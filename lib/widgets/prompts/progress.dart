@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 
 Future<T> showLoadingPrompt<T>(
   BuildContext context,
-  Future<T> Function(void Function(String fileName, double progress) onProgress)
+  Future<T> Function(
+    void Function(String fileName, double progress, int current, int max)
+    onProgress,
+  )
   future, {
   Widget? title,
   Widget? message,
@@ -10,6 +13,8 @@ Future<T> showLoadingPrompt<T>(
   var progress = 0.0;
   String? fileName;
   StateSetter? updateDialog;
+  int current = 0;
+  int max = 0;
 
   final dialogFuture = showDialog<void>(
     context: context,
@@ -26,7 +31,7 @@ Future<T> showLoadingPrompt<T>(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text("Uploading $fileName"),
+                Text("Uploading $fileName [$current/$max]"),
                 const SizedBox(height: 16),
                 LinearProgressIndicator(value: progress),
                 const SizedBox(height: 8),
@@ -42,9 +47,11 @@ Future<T> showLoadingPrompt<T>(
   final navigator = Navigator.of(context, rootNavigator: true);
 
   try {
-    final result = await future((name, value) {
+    final result = await future((name, value, c, m) {
       progress = value;
       fileName = name;
+      current = c;
+      max = m;
       updateDialog?.call(() {});
     });
 

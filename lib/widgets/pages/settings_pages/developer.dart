@@ -1,7 +1,10 @@
+import 'package:dawn_ui_flutter/util.dart';
 import 'package:flutter/material.dart';
+import 'package:transportia/api/api.dart';
 import 'package:transportia/api/user.dart';
 import 'package:transportia/util/prefs.dart';
 import 'package:transportia/widgets/inputs/card_input.dart';
+import 'package:transportia/widgets/util/sub_text.dart';
 
 class DeveloperSettingsPage extends StatefulWidget {
   const DeveloperSettingsPage({super.key});
@@ -44,6 +47,38 @@ class _DeveloperSettingsPageState extends State<DeveloperSettingsPage> {
 
               save();
             },
+          ),
+        ),
+        Card(
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () {
+              openUrl("${Api().baseUrl}/swagger-ui");
+            },
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: Row(
+                children: [
+                  const Icon(Icons.code),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          "API",
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        const SubText(
+                          "View the documentation for the Transportia API.",
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right),
+                ],
+              ),
+            ),
           ),
         ),
       ],

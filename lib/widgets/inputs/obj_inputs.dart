@@ -2,18 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:transportia/api/bt_livery.dart';
 import 'package:transportia/api/bt_vehicle.dart';
 import 'package:transportia/api/bt_vehicle_type.dart';
-import 'package:transportia/api/tram.dart';
-import 'package:transportia/api/tram_operator.dart';
-import 'package:transportia/api/tram_type.dart';
+import 'package:transportia/api/train.dart';
+import 'package:transportia/api/train_operator.dart';
+import 'package:transportia/api/train_class.dart';
 import 'package:transportia/api/tx_line.dart';
 import 'package:transportia/api/tx_operator.dart';
 import 'package:transportia/api/user.dart';
 import 'package:transportia/widgets/prompts/livery_search.dart';
 import 'package:transportia/widgets/prompts/operator_search.dart';
 import 'package:transportia/widgets/prompts/route_search.dart';
-import 'package:transportia/widgets/prompts/tram.dart';
-import 'package:transportia/widgets/prompts/tram_operator.dart';
-import 'package:transportia/widgets/prompts/tram_type.dart';
+import 'package:transportia/widgets/prompts/train.dart';
+import 'package:transportia/widgets/prompts/train_operator.dart';
+import 'package:transportia/widgets/prompts/train_class.dart';
 import 'package:transportia/widgets/prompts/user_search.dart';
 import 'package:transportia/widgets/prompts/vehicle_search.dart';
 import 'package:transportia/widgets/prompts/vehicle_type_search.dart';
@@ -51,15 +51,15 @@ Widget boolInputField(
   );
 }
 
-Widget tramInputField(
+Widget trainInputField(
   BuildContext context,
-  ApiTram? current,
-  Function(ApiTram?) callback,
+  ApiTrain? current,
+  Function(ApiTrain?) callback,
 ) {
-  return InputSelectionField<ApiTram>(
-    label: "Operator",
+  return InputSelectionField<ApiTrain>(
+    label: "Train",
     value: current,
-    onSearch: showTramSearchPrompt,
+    onSearch: showTrainSearchPrompt,
     displayValue: (value) => value.displayName,
     onChanged: (value) {
       callback(value);
@@ -67,15 +67,15 @@ Widget tramInputField(
   );
 }
 
-Widget tramTypeInputField(
+Widget trainTypeInputField(
   BuildContext context,
-  ApiTramType? current,
-  Function(ApiTramType?) callback,
+  ApiTrainClass? current,
+  Function(ApiTrainClass?) callback,
 ) {
-  return InputSelectionField<ApiTramType>(
-    label: "Vehicle Type",
+  return InputSelectionField<ApiTrainClass>(
+    label: "Class",
     value: current,
-    onSearch: showTramTypeSearchPrompt,
+    onSearch: showTrainClassSearchPrompt,
     displayValue: (value) => value.name,
     onChanged: (value) {
       callback(value);
@@ -83,15 +83,15 @@ Widget tramTypeInputField(
   );
 }
 
-Widget tramOperatorInputField(
+Widget trainOperatorInputField(
   BuildContext context,
-  ApiTramOperator? current,
-  Function(ApiTramOperator?) callback,
+  ApiTrainOperator? current,
+  Function(ApiTrainOperator?) callback,
 ) {
-  return InputSelectionField<ApiTramOperator>(
+  return InputSelectionField<ApiTrainOperator>(
     label: "Operator",
     value: current,
-    onSearch: showTramOperatorSearchPrompt,
+    onSearch: showTrainOperatorSearchPrompt,
     displayValue: (value) => value.name,
     onChanged: (value) {
       callback(value);

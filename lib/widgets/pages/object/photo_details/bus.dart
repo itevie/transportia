@@ -5,6 +5,8 @@ import 'package:transportia/api/bt_vehicle.dart';
 import 'package:transportia/api/bt_vehicle_type.dart';
 import 'package:transportia/api/photo.dart';
 import 'package:transportia/api/tx_line.dart';
+import 'package:transportia/api/tx_operator.dart';
+import 'package:transportia/widgets/prompts/operator_search.dart';
 import 'package:transportia/widgets/util/cm_base.dart';
 import 'package:transportia/widgets/prompts/livery_search.dart';
 import 'package:transportia/widgets/prompts/route_search.dart';
@@ -40,6 +42,7 @@ class BusPhotoDetailsBitState extends State<BusPhotoDetailsBit> {
   ApiBtLivery? livery;
   ApiBtVehicle? vehicle;
   ApiTxLine? line;
+  ApiTxOperator? operator;
   bool overwriteMatched = false;
 
   @override
@@ -57,6 +60,7 @@ class BusPhotoDetailsBitState extends State<BusPhotoDetailsBit> {
     livery = photo.bus?.livery;
     overwriteMatched = photo.bus?.overrideMatch ?? false;
     line = photo.bus?.route;
+    operator = photo.bus?.operator;
     vehicle = photo.bus?.matchedVehicle;
   }
 
@@ -68,6 +72,7 @@ class BusPhotoDetailsBitState extends State<BusPhotoDetailsBit> {
       fleet: fleet.text.isEmpty ? null : fleet.text,
       liveryId: livery?.id,
       vehicleTypeId: vt?.id,
+      operatorId: operator?.id,
       routeId: line?.txId,
     );
 
@@ -98,6 +103,18 @@ class BusPhotoDetailsBitState extends State<BusPhotoDetailsBit> {
           ),
           const SizedBox(height: 4),
           InputSelectionField(
+            label: "Vehicle",
+            value: vehicle,
+            onSearch: showvehicleSearchPrompt,
+            displayValue: (v) => v.displayName,
+            onChanged: (v) {
+              setState(() {
+                vehicle = v;
+              });
+            },
+          ),
+          const SizedBox(height: 4),
+          InputSelectionField(
             label: "Livery",
             value: livery,
             onSearch: showLiverySearchPrompt,
@@ -122,13 +139,13 @@ class BusPhotoDetailsBitState extends State<BusPhotoDetailsBit> {
           ),
           const SizedBox(height: 4),
           InputSelectionField(
-            label: "Vehicle",
-            value: vehicle,
-            onSearch: showvehicleSearchPrompt,
+            label: "Operator",
+            value: operator,
+            onSearch: showOperatorSearchPrompt,
             displayValue: (v) => v.displayName,
             onChanged: (v) {
               setState(() {
-                vehicle = v;
+                operator = v;
               });
             },
           ),
@@ -233,14 +250,14 @@ class BusPhotoDetailsBitState extends State<BusPhotoDetailsBit> {
           ),
         ],
 
-        if (details?.matchedVehicle?.operator != null) ...[
+        if (details?.dOperator != null) ...[
           const SizedBox(height: 4),
           createCm(
             context,
             [CmContext.extSearch],
-            details!.matchedVehicle!.operator,
+            details!.dOperator,
             child: DetailChip(
-              contents: Text(details.matchedVehicle!.operator!.displayName),
+              contents: Text(details.dOperator!.displayName),
               icon: Icons.business,
               onClick: () {},
             ),

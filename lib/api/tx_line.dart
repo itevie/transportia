@@ -1,4 +1,5 @@
 import 'package:transportia/api/api.dart';
+import 'package:transportia/api/paginated_response.dart';
 
 class ApiTxLine {
   final String txId;
@@ -47,7 +48,7 @@ class ApiTxLine {
     );
   }
 
-  static Future<List<ApiTxLine>> fetchAll({
+  static Future<ApiPaginationResponse<ApiTxLine>> fetchAll({
     String? search,
     String? txId,
     String? name,
@@ -81,6 +82,16 @@ class ApiTxLine {
 
     final data = await Api().get("/lines$query");
 
-    return (data as List).map((json) => ApiTxLine.fromJson(json)).toList();
+    return ApiPaginationResponse<ApiTxLine>.fromJson(data, ApiTxLine.fromJson);
+  }
+
+  static Future<ApiTxLine?> get(String id) async {
+    final data = await Api().get("/lines/${Uri.encodeComponent(id)}");
+
+    if (data == null) {
+      return null;
+    }
+
+    return ApiTxLine.fromJson(data);
   }
 }

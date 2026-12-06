@@ -72,7 +72,7 @@ class ApiModelBusOwnership {
   }
 
   static Future<List<ApiModelBusOwnership>> search({
-    int? userId,
+    required int userId,
     int? modelBusId,
     int? certificateNumber,
     String? boughtAt,
@@ -132,15 +132,15 @@ class ApiModelBusOwnership {
       query += "${x.$2.$1}=${Uri.encodeQueryComponent(x.$2.$2!)}";
     }
 
-    final data = await Api().get("/model-bus-ownerships$query");
+    final data = await Api().get("/users/$userId/model-bus-ownerships$query");
 
     return (data as List)
         .map((json) => ApiModelBusOwnership.fromJson(json))
         .toList();
   }
 
-  static Future<ApiModelBusOwnership?> get(int id) async {
-    final data = await Api().get("/model-bus-ownerships/$id");
+  static Future<ApiModelBusOwnership?> get(int id, int userId) async {
+    final data = await Api().get("/users/$userId/model-bus-ownerships/$id");
 
     if (data == null) {
       return null;
@@ -151,11 +151,12 @@ class ApiModelBusOwnership {
 
   static Future<int> create({
     required int modelBus,
+    required int userId,
     int? certificateNumber,
     String? boughtAt,
     String? defects,
   }) async {
-    final data = await Api().post("/model-bus-ownerships", {
+    final data = await Api().post("/users/$userId/model-bus-ownerships", {
       "model_bus_id": modelBus,
       "certificate_number": certificateNumber,
       "bought_at": boughtAt,
@@ -175,8 +176,8 @@ class ApiModelBusOwnership {
     );
   }
 
-  static Future<void> delete(int id) async {
-    await Api().delete("/model-bus-ownerships/$id");
+  static Future<void> delete(int id, int userId) async {
+    await Api().delete("/users/$userId/model-bus-ownerships/$id");
   }
 
   Future<void> updateModelBusOwnership({
@@ -184,7 +185,7 @@ class ApiModelBusOwnership {
     String? boughtAt,
     String? defects,
   }) async {
-    await Api().patch("/model-bus-ownerships/$id", {
+    await Api().patch("/users/$userId/model-bus-ownerships/$id", {
       "certificate_number": certificateNumber,
       "bought_at": boughtAt,
       "defects": defects,

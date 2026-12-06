@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:transportia/api/tram.dart';
+import 'package:transportia/api/train.dart';
 import 'package:transportia/theme.dart';
 import 'package:transportia/widgets/util/cm_base.dart';
 import 'package:transportia/widgets/util/sub_text.dart';
 import 'package:transportia/widgets/util/withdrawn.dart';
 
 class TramCard extends StatefulWidget {
-  final ApiTram vehicle;
+  final ApiTrain vehicle;
   final bool dummy;
   final VoidCallback? reload;
 
@@ -91,9 +91,9 @@ class _TramCardState extends State<TramCard> {
                       ],
                     ],
                   ),
-                  if (widget.vehicle.tramType != null)
+                  if (widget.vehicle.classObj != null)
                     Text(
-                      widget.vehicle.tramType!.name,
+                      widget.vehicle.classObj!.name,
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                   Row(
@@ -119,6 +119,8 @@ class _TramCardState extends State<TramCard> {
 
                   if (widget.vehicle.livery != null)
                     SubText(widget.vehicle.livery!.name),
+                  SubText("${widget.vehicle.trainType.displayName}"),
+                  SubText(widget.vehicle.status.displayName),
                   // if (widget.vehicle.vehicleType != null)
                   //   Align(
                   //     alignment: Alignment.center,

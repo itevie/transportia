@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:transportia/api/tram_type.dart';
+import 'package:transportia/api/train_class.dart';
 import 'package:transportia/widgets/object/small/tram_type.dart';
 import 'package:transportia/widgets/util/t_search_bar.dart';
 
@@ -12,7 +12,7 @@ class ToolTramTypesPage extends StatefulWidget {
 }
 
 class _ToolTramTypesPageState extends State<ToolTramTypesPage> {
-  List<ApiTramType> tramTypes = [];
+  List<ApiTrainClass> tramTypes = [];
 
   @override
   void initState() {
@@ -22,7 +22,7 @@ class _ToolTramTypesPageState extends State<ToolTramTypesPage> {
   }
 
   void load(String query) async {
-    final loaded = await ApiTramType.search(query);
+    final loaded = await ApiTrainClass.search(query);
 
     setState(() {
       tramTypes = loaded;

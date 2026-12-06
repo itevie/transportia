@@ -15,16 +15,17 @@ enum SidebarEntryType {
   settings,
   favourites,
   home,
-  forum,
+  // forum,
   busPhotos,
   busSearch,
   tramPhotos,
-  tramSearch,
+  trainPhotos,
+  trainSearch,
   tramAnnouncements,
   modelBusPhotos,
   modelDirectory,
   myModels,
-  modelListings,
+  // modelListings,
   divider,
 }
 
@@ -55,14 +56,17 @@ class SidebarEntry {
     return context.read<CurrentUserStore>().loggedIn;
   }
 
-  Widget renderDrawer(BuildContext context) {
+  Widget renderDrawer(BuildContext context, {VoidCallback? callback}) {
     if (label == "__divider") return Divider();
     if (loggedInOnly && !loggedIn(context)) return SizedBox.shrink();
     return ListTile(
       leading: Icon(icon),
       title: Text(label),
       selected: basePath(context) == location,
-      onTap: () => _goTo(context, location),
+      onTap: () {
+        callback?.call();
+        _goTo(context, location);
+      },
     );
   }
 
@@ -135,11 +139,11 @@ final Map<SidebarEntryType, SidebarEntry> sidebarEntries = {
     icon: Icons.home,
     location: '/',
   ),
-  SidebarEntryType.forum: SidebarEntry(
-    label: 'Forum',
-    icon: Icons.forum,
-    location: '/forums',
-  ),
+  // SidebarEntryType.forum: SidebarEntry(
+  //   label: 'Forum',
+  //   icon: Icons.forum,
+  //   location: '/not-implemented',
+  // ),
 
   // Buses
   SidebarEntryType.busPhotos: SidebarEntry(
@@ -159,9 +163,14 @@ final Map<SidebarEntryType, SidebarEntry> sidebarEntries = {
     icon: Icons.tram,
     location: '/tram-photos',
   ),
-  SidebarEntryType.tramSearch: SidebarEntry(
-    label: 'Tram Search',
-    icon: Icons.tram,
+  SidebarEntryType.trainPhotos: SidebarEntry(
+    label: 'Train Photos',
+    icon: Icons.train,
+    location: '/train-photos',
+  ),
+  SidebarEntryType.trainSearch: SidebarEntry(
+    label: 'Train Search',
+    icon: Icons.train,
     location: '/trams',
   ),
   SidebarEntryType.tramAnnouncements: SidebarEntry(
@@ -186,11 +195,11 @@ final Map<SidebarEntryType, SidebarEntry> sidebarEntries = {
     icon: Icons.directions_bus,
     location: '/my-model-buses',
   ),
-  SidebarEntryType.modelListings: SidebarEntry(
-    label: 'Model Listings',
-    icon: Icons.directions_bus,
-    location: '/model-bus-listings',
-  ),
+  // SidebarEntryType.modelListings: SidebarEntry(
+  //   label: 'Model Listings',
+  //   icon: Icons.directions_bus,
+  //   location: '/model-bus-listings',
+  // ),
 
   // Divider
   SidebarEntryType.divider: SidebarEntry(
@@ -202,19 +211,20 @@ final Map<SidebarEntryType, SidebarEntry> sidebarEntries = {
 
 List<SidebarEntryType> sidebarDefaultEntries = [
   SidebarEntryType.home,
-  SidebarEntryType.forum,
+  // SidebarEntryType.forum,
   SidebarEntryType.divider,
   SidebarEntryType.busPhotos,
   SidebarEntryType.busSearch,
   SidebarEntryType.divider,
   SidebarEntryType.tramPhotos,
-  SidebarEntryType.tramSearch,
+  SidebarEntryType.trainPhotos,
+  SidebarEntryType.trainSearch,
   SidebarEntryType.tramAnnouncements,
   SidebarEntryType.divider,
   SidebarEntryType.modelBusPhotos,
   SidebarEntryType.modelDirectory,
   SidebarEntryType.myModels,
-  SidebarEntryType.modelListings,
+  // SidebarEntryType.modelListings,
 ];
 
 List<SidebarEntry> getSidebarEntries() {

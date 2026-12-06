@@ -2,7 +2,8 @@ import 'package:transportia/api/api.dart';
 
 enum AllowedUniqueFilters {
   vehicles('vehicles'),
-  trams('trams');
+  trams('trams'),
+  photos('photos');
 
   final String value;
 

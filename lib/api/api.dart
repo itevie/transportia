@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:transportia/main.dart';
 import 'package:transportia/util/prefs.dart';
@@ -15,7 +16,7 @@ class Api {
 
   Api._internal();
 
-  String baseUrl = "http://localhost:3000";
+  String baseUrl = kReleaseMode ? "" : "http://localhost:3000";
 
   Map<String, String> headers({bool json = false}) {
     final token = Preferences().getString("token");

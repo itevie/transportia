@@ -15,19 +15,20 @@ class ModelBusPhotoSearchPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FullySearchPage<ApiPhoto>(
-      searchHint: "Search",
+      searchHint: "Search model bus photos...",
       filters: [
         SearchFilter.vehicleType,
         SearchFilter.livery,
         SearchFilter.operator,
         SearchFilter.route,
+        SearchFilter.photoUnique,
       ],
       initFilters: (filters) {
         filters.query = query;
       },
       orderByType: OrderByType.photo,
-      query: (filters) async {
-        final listings = await ApiModelBusPhotoDetails.fetchAll(
+      queryPaginated: (filters) async {
+        return await ApiModelBusPhotoDetails.fetchAll(
           search: filters.query == null || filters.query!.isEmpty
               ? null
               : filters.query,
@@ -36,12 +37,9 @@ class ModelBusPhotoSearchPage extends StatelessWidget {
           mbdRouteNumber: filters.route?.name,
           mbdVehicleType: filters.vehicleType?.id.toString(),
           orderBy: filters.orderBy,
+          unique: filters.unique,
           offset: filters.offset,
         );
-
-        return listings
-            .skip(listings.length > 50 ? listings.length - 50 : 0)
-            .toList();
       },
       results: (results) => Expanded(
         child: SingleChildScrollView(child: PhotoList(photos: results)),

@@ -16,33 +16,31 @@ class TramPhotoSearchPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FullySearchPage<ApiPhoto>(
-      searchHint: "Search",
+      searchHint: "Search tram photos...",
       filters: [
-        SearchFilter.tram,
-        SearchFilter.tramType,
-        SearchFilter.tramOperator,
+        SearchFilter.train,
+        SearchFilter.trainClass,
+        SearchFilter.trainOperator,
         SearchFilter.vehicleMatched,
       ],
       initFilters: (filters) {
         filters.query = query;
       },
       orderByType: OrderByType.photo,
-      query: (filters) async {
-        final listings = await ApiTramPhotoDetails.fetchAll(
+      queryPaginated: (filters) async {
+        return await ApiTrainPhotoDetails.fetchAll(
+          true,
           search: filters.query == null || filters.query!.isEmpty
               ? null
               : filters.query,
-          tdVehicleId: filters.tram?.id,
-          tdOperatorId: filters.tramOperator?.id,
-          tdVehicleTypeId: filters.tramType?.id,
+          tdVehicleId: filters.train?.id,
+          tdOperatorId: filters.trainOperator?.id,
+          tdClassId: filters.tramClass?.id,
           offset: filters.offset,
+          unique: filters.unique,
           orderBy: filters.orderBy,
           tdHasMatchedVehicle: filters.vehicleMatched,
         );
-
-        return listings
-            .skip(listings.length > 50 ? listings.length - 50 : 0)
-            .toList();
       },
       results: (results) => Expanded(
         child: SingleChildScrollView(child: PhotoList(photos: results)),

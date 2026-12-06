@@ -1,6 +1,7 @@
 import 'package:transportia/api/api.dart';
 import 'package:transportia/api/bt_livery.dart';
 import 'package:transportia/api/bt_vehicle_type.dart';
+import 'package:transportia/api/paginated_response.dart';
 import 'package:transportia/api/photo.dart';
 import 'package:transportia/api/tx_operator.dart';
 import 'package:transportia/constants.dart';
@@ -139,7 +140,7 @@ class ApiBtVehicle {
     );
   }
 
-  static Future<List<ApiBtVehicle>> search({
+  static Future<ApiPaginationResponse<ApiBtVehicle>> search({
     String? search,
     String? slug,
     String? fleet,
@@ -193,7 +194,10 @@ class ApiBtVehicle {
 
     final data = await Api().get("/vehicles$query");
 
-    return (data as List).map((json) => ApiBtVehicle.fromJson(json)).toList();
+    return ApiPaginationResponse<ApiBtVehicle>.fromJson(
+      data,
+      ApiBtVehicle.fromJson,
+    );
   }
 
   static Future<ApiBtVehicle?> get(int id) async {

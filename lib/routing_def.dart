@@ -1,17 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 import 'package:transportia/api/checklist.dart';
 import 'package:transportia/main.dart';
 import 'package:transportia/routing.dart';
+import 'package:transportia/stores/current_user_store.dart';
+import 'package:transportia/widgets/inputs/search_filtering/main_obj.dart';
+import 'package:transportia/widgets/pages/edit/checklist.dart';
 import 'package:transportia/widgets/pages/edit/model_bus.dart';
+import 'package:transportia/widgets/pages/edit/model_bus_ownership.dart';
 import 'package:transportia/widgets/pages/edit/tram_operator.dart';
 import 'package:transportia/widgets/pages/edit/tram_type.dart';
 import 'package:transportia/widgets/pages/favourites_page.dart';
 import 'package:transportia/widgets/pages/forums/forums_page.dart';
 import 'package:transportia/widgets/pages/object/livery_page.dart';
 import 'package:transportia/widgets/pages/object/model_bus.dart';
-import 'package:transportia/widgets/pages/object/tram_operator_page.dart';
-import 'package:transportia/widgets/pages/object/tram_page.dart';
+import 'package:transportia/widgets/pages/object/train_operator_page.dart';
+import 'package:transportia/widgets/pages/object/train_page.dart';
 import 'package:transportia/widgets/pages/object/vehicle_type.dart';
 import 'package:transportia/widgets/pages/register.dart';
 import 'package:transportia/widgets/pages/search/all_search_page.dart';
@@ -25,17 +30,19 @@ import 'package:transportia/widgets/pages/object/operator_page.dart';
 import 'package:transportia/widgets/pages/search/model_bus_photo_search_page.dart';
 import 'package:transportia/widgets/pages/search/model_buses.dart';
 import 'package:transportia/widgets/pages/search/bus_photo_search_page.dart';
+import 'package:transportia/widgets/pages/search/train_photo_search_page.dart';
 import 'package:transportia/widgets/pages/search/tram_announcement_audios.dart';
 import 'package:transportia/widgets/pages/search/tram_photo_search_page.dart';
 import 'package:transportia/widgets/pages/service_checklist.dart';
 import 'package:transportia/widgets/pages/service_checklists.dart';
 import 'package:transportia/widgets/pages/settings.dart';
+import 'package:transportia/widgets/pages/test.dart';
 import 'package:transportia/widgets/pages/tools/tools.dart';
 import 'package:transportia/widgets/pages/tools/tools_resources.dart';
 import 'package:transportia/widgets/pages/tools/tools_tram_operators.dart';
 import 'package:transportia/widgets/pages/tools/tools_tram_type.dart';
 import 'package:transportia/widgets/pages/tools/tools_trams.dart';
-import 'package:transportia/widgets/pages/search/trams.dart';
+import 'package:transportia/widgets/pages/search/trains.dart';
 import 'package:transportia/widgets/pages/upload_page.dart';
 import 'package:transportia/widgets/pages/object/user.dart';
 import 'package:transportia/widgets/pages/object/vehicle_page.dart';
@@ -58,7 +65,16 @@ final transportiaRouter = GoRouter(
         GoRoute(path: '/settings', builder: (context, state) => SettingsPage()),
 
         GoRoute(path: '/search', builder: (context, state) => AllSearchPage()),
-        GoRoute(path: '/upload', builder: (context, state) => UploadPage()),
+        GoRoute(
+          path: '/upload',
+          builder: (context, state) => FutureRoute(
+            details: () async {
+              final q = state.uri.queryParameters;
+              return SearchFilters.fromQueryString(q);
+            },
+            build: (data) => UploadPage(filters: data),
+          ),
+        ),
         GoRoute(path: '/login', builder: (context, state) => LoginPage()),
         GoRoute(path: '/register', builder: (context, state) => RegisterPage()),
         GoRoute(path: '/tools', builder: (context, state) => ToolsPage()),
@@ -79,7 +95,7 @@ final transportiaRouter = GoRouter(
           builder: (context, state) => ToolTramOperatorsPage(),
         ),
         GoRoute(path: "/forums", builder: (context, state) => ForumsPage()),
-        GoRoute(path: "/trams", builder: (context, state) => TramsSearchPage()),
+        GoRoute(path: "/trams", builder: (context, state) => TrainSearchPage()),
         GoRoute(
           path: '/tram/:id',
           builder: (context, state) => FutureRoute(
@@ -87,25 +103,25 @@ final transportiaRouter = GoRouter(
             build: (data) => TramPage(vehicle: data!),
           ),
         ),
-        GoRoute(
-          path: "/trams/create",
-          builder: (context, state) => TramEditPage(),
-        ),
-        GoRoute(
-          path: '/trams/:id/edit',
-          builder: (context, state) => FutureRoute(
-            details: () => getTram(state.pathParameters['id']!),
-            build: (data) => TramEditPage(tram: data!),
-          ),
-        ),
-        GoRoute(
-          path: "/tram-types/create",
-          builder: (context, state) => TramTypeEditPage(),
-        ),
-        GoRoute(
-          path: "/tram-operators/create",
-          builder: (context, state) => TramOperatorEditPage(),
-        ),
+        // GoRoute(
+        //   path: "/trams/create",
+        //   builder: (context, state) => TramEditPage(),
+        // ),
+        // GoRoute(
+        //   path: '/trams/:id/edit',
+        //   builder: (context, state) => FutureRoute(
+        //     details: () => getTram(state.pathParameters['id']!),
+        //     build: (data) => TramEditPage(tram: data!),
+        //   ),
+        // ),
+        // GoRoute(
+        //   path: "/tram-types/create",
+        //   builder: (context, state) => TramTypeEditPage(),
+        // ),
+        // GoRoute(
+        //   path: "/tram-operators/create",
+        //   builder: (context, state) => TramOperatorEditPage(),
+        // ),
         GoRoute(
           path: '/tram-operator/:id',
           builder: (context, state) => FutureRoute(
@@ -117,38 +133,22 @@ final transportiaRouter = GoRouter(
           path: '/photos',
           builder: (context, state) => FutureRoute(
             details: () async {
-              return (
-                query: state.uri.queryParameters['query'],
-                livery: await getOptionalLivery(
-                  state.uri.queryParameters['livery_id'],
-                ),
-                vt: await getOptionalVehicleType(
-                  state.uri.queryParameters['vehicle_type_id'],
-                ),
-                vehicle: await getOptionalVehicle(
-                  state.uri.queryParameters['vehicle_type'],
-                ),
-                operator: await getOptionalOperator(
-                  state.uri.queryParameters['operator_id'],
-                ),
-                author: await getOptionalUser(
-                  state.uri.queryParameters['author'],
-                ),
-              );
+              final q = state.uri.queryParameters;
+              return SearchFilters.fromQueryString(q);
             },
-            build: (data) => BusPhotoSearchPage(
-              query: data.query,
-              livery: data.livery,
-              vehicleType: data.vt,
-              author: data.author,
-              vehicle: data.vehicle,
-            ),
+            build: (data) => BusPhotoSearchPage(filters: data),
           ),
         ),
         GoRoute(
           path: '/tram-photos',
           builder: (context, state) {
             return TramPhotoSearchPage();
+          },
+        ),
+        GoRoute(
+          path: '/train-photos',
+          builder: (context, state) {
+            return TrainPhotoSearchPage();
           },
         ),
         GoRoute(
@@ -204,32 +204,9 @@ final transportiaRouter = GoRouter(
           builder: (context, state) => FutureRoute(
             details: () async {
               final q = state.uri.queryParameters;
-
-              return (
-                query: q['query'],
-                livery: await getOptionalLivery(q['livery_id']),
-                vt: await getOptionalVehicleType(q['vehicle_type_id']),
-                operator: await getOptionalOperator(q['operator_id']),
-                electric: getOptionalBool(q["electric"]),
-                coach: getOptionalBool(q["coach"]),
-                doubleDecker: getOptionalBool(q["double_decker"]),
-                hasImage: getOptionalBool(q["has_image"]),
-                withdrawn: getOptionalBool(q["withdrawn"]),
-                offset: getOptionalInt(q["offset"]),
-              );
+              return SearchFilters.fromQueryString(q);
             },
-            build: (data) => VehicleSearchPage(
-              query: data.query,
-              livery: data.livery,
-              vehicleType: data.vt,
-              operator: data.operator,
-              withdrawn: data.withdrawn,
-              coach: data.coach,
-              electric: data.electric,
-              doubleDecker: data.doubleDecker,
-              hasImage: data.hasImage,
-              offset: data.offset,
-            ),
+            build: (data) => VehicleSearchPage(filters: data),
           ),
         ),
         GoRoute(
@@ -255,6 +232,7 @@ final transportiaRouter = GoRouter(
           path: '/model-buses',
           builder: (context, state) => ModelBusSearchPage(isOwnerships: false),
         ),
+        GoRoute(path: "/test", builder: (context, state) => TestPage()),
         GoRoute(
           path: '/model-bus/:id',
           builder: (context, state) => FutureRoute(
@@ -269,6 +247,18 @@ final transportiaRouter = GoRouter(
         GoRoute(
           path: '/my-model-buses',
           builder: (context, state) => ModelBusSearchPage(isOwnerships: true),
+        ),
+        GoRoute(
+          path: '/model-bus-ownerships/:id/edit',
+          builder: (context, state) {
+            return FutureRoute(
+              details: () => getModelBusOwnership(
+                state.pathParameters['id']!,
+                context.read<CurrentUserStore>().user?.id ?? -1,
+              ),
+              build: (data) => ModelBusOwnershipEditPage(ownership: data!),
+            );
+          },
         ),
         GoRoute(
           path: '/model-buses/create',
@@ -291,6 +281,14 @@ final transportiaRouter = GoRouter(
             details: () =>
                 ApiChecklist.fetch(int.parse(state.pathParameters["id"]!)),
             build: (data) => ServiceChecklist(checklist: data),
+          ),
+        ),
+        GoRoute(
+          path: '/checklist/:id/edit',
+          builder: (context, state) => FutureRoute(
+            details: () =>
+                ApiChecklist.fetch(int.parse(state.pathParameters["id"]!)),
+            build: (data) => ChecklistEditPage(checklist: data),
           ),
         ),
         GoRoute(

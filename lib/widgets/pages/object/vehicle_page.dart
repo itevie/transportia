@@ -4,6 +4,7 @@ import 'package:transportia/api/comment.dart';
 import 'package:transportia/api/favourites.dart';
 import 'package:transportia/api/model_bus.dart';
 import 'package:transportia/api/photo.dart';
+import 'package:transportia/widgets/inputs/search_filtering/main_obj.dart';
 import 'package:transportia/widgets/util/cm_base.dart';
 import 'package:transportia/widgets/lists/model_bus_list.dart';
 import 'package:transportia/widgets/pages/search/bus_photo_search_page.dart';
@@ -53,7 +54,7 @@ class _VehiclePageState extends State<VehiclePage> {
     // }
 
     setState(() {
-      photos = loadedPhotos;
+      photos = loadedPhotos.items;
       potentialModels = matches;
     });
   }
@@ -151,7 +152,10 @@ class _VehiclePageState extends State<VehiclePage> {
                 id: "photos",
                 name: "Photos",
                 icon: Icons.camera,
-                child: BusPhotoSearchPage(isNested: true, vehicle: vehicle),
+                child: BusPhotoSearchPage(
+                  isNested: true,
+                  filters: SearchFilters(vehicle: vehicle),
+                ),
               ),
               AppTab(
                 id: "flickr_photos",
@@ -189,7 +193,9 @@ class _VehiclePageState extends State<VehiclePage> {
                       const SizedBox(height: 8),
                       Expanded(
                         child: SingleChildScrollView(
-                          child: ModelBusList(modelBuses: potentialModels),
+                          child: ModelBusList(
+                            modelBuses: withOwnerships(potentialModels),
+                          ),
                         ),
                       ),
                     ],

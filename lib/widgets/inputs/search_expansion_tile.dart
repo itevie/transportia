@@ -6,6 +6,7 @@ class InputExpansionField<T> extends StatelessWidget {
   final String Function(T) displayName;
   final T? selected;
   final ValueChanged<T> onChanged;
+  final bool initiallyExpanded;
 
   const InputExpansionField({
     super.key,
@@ -14,13 +15,14 @@ class InputExpansionField<T> extends StatelessWidget {
     required this.items,
     required this.displayName,
     required this.selected,
+    this.initiallyExpanded = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return ExpansionTile(
       title: Text(label),
-      initiallyExpanded: false,
+      initiallyExpanded: initiallyExpanded,
       tilePadding: EdgeInsets.zero,
       childrenPadding: EdgeInsets.zero,
       children: items

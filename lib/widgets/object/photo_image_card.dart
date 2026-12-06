@@ -43,11 +43,11 @@ class _BusPhotoImageCardState extends State<BusPhotoImageCard> {
       photo.bus?.vehicleTypeId,
       photo.bus?.routeId,
 
-      photo.tram?.matchedVehicleId,
-      photo.tram?.fleet,
-      photo.tram?.liveryId,
-      photo.tram?.operatorId,
-      photo.tram?.vehicleTypeId,
+      photo.train?.matchedVehicleId,
+      photo.train?.fleet,
+      photo.train?.liveryId,
+      photo.train?.operatorId,
+      photo.train?.classId,
 
       photo.modelBus?.matchedModel,
     ].every((x) => x == null);
@@ -75,7 +75,7 @@ class _BusPhotoImageCardState extends State<BusPhotoImageCard> {
       );
     }
 
-    badges.add(Icon(photo.photoType.icon));
+    badges.add(Icon(photo.photoType.icon, color: Colors.white));
 
     return Stack(
       children: [
@@ -96,61 +96,8 @@ class _BusPhotoImageCardState extends State<BusPhotoImageCard> {
             photo,
             reload: load,
             secondaryClick: false,
+            alwaysWhite: true,
           ),
-
-          // DropDownMenu(
-          //   options: {},
-          //   loadOptions: () async {
-          //     final favourite = await ApiFavourite.get(
-          //       FavouriteType.photo,
-          //       photo.id,
-          //     );
-
-          //     return {
-          //       if (favourite == null)
-          //         'Favourite': () async {
-          //           await ApiFavourite.create(
-          //             FavouriteType.photo,
-          //             photo.id.toString(),
-          //           );
-          //           load();
-          //         },
-          //       if (favourite != null)
-          //         'Unfavourite': () async {
-          //           await ApiFavourite.delete(
-          //             FavouriteType.photo,
-          //             photo.id.toString(),
-          //           );
-          //         },
-          //       if (favourite != null && favourite.group != null)
-          //         'Remove Favourite Group': () async {
-          //           await favourite.setGroup(null);
-          //           load();
-          //         },
-          //       if (favourite != null)
-          //         'Change Favourite Group': () async {
-          //           final group = await showFavouritesGroupSearch(
-          //             context: context,
-          //             t: FavouriteType.photo,
-          //           );
-
-          //           if (group == null) return;
-
-          //           await favourite.setGroup(group.id);
-          //           load();
-          //         },
-          //     };
-          //   },
-          //   showOnSecondaryClick: false,
-          //   child: IconButton(
-          //     onPressed: () {},
-          //     icon: const Icon(Icons.more_vert),
-          //     style: IconButton.styleFrom(
-          //       backgroundColor: Colors.black54,
-          //       foregroundColor: Colors.white,
-          //     ),
-          //   ),
-          // ),
         ),
       ],
     );

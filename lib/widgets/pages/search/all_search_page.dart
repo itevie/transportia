@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:transportia/api/big_search.dart';
 import 'package:transportia/widgets/object/small/service.dart';
 import 'package:transportia/widgets/util/cm_base.dart';
+import 'package:transportia/widgets/util/sub_text.dart';
 import 'package:transportia/widgets/util/tab_bar.dart';
 import 'package:transportia/widgets/util/icons.dart';
 import 'package:transportia/widgets/profile_picture.dart';
@@ -135,7 +136,17 @@ class _AllSearchPageState extends State<AllSearchPage> {
                   name: "Search",
                   icon: Icons.search,
                   child: Center(
-                    child: Text("No results, type to get some results!"),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Text("Start typing to get some results!"),
+                        SubText(
+                          "This page is for resources that don't have their own dedicated search page.",
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               if (_results?.users.isNotEmpty ?? false)
@@ -150,11 +161,12 @@ class _AllSearchPageState extends State<AllSearchPage> {
 
                       return ListTile(
                         leading: ProfilePicture(
+                          url: user.pfp,
                           usage: ProfilePictureUsage.nextToName,
                         ),
                         title: Text(user.username),
                         onTap: () {
-                          context.go("/users/${user.id}");
+                          context.go("/user/${user.id}");
                           // setAppPage(UserViewer(user: user));
                         },
                       );

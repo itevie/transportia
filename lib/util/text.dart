@@ -5,10 +5,8 @@ String stripHtml(String value) {
 }
 
 String? oneOf(List<String?> values) {
-  var r = values.firstWhere((x) => x != null);
-  return r == null
-      ? null
-      : r.isEmpty
-      ? null
-      : r;
+  return values.firstWhere(
+    (x) => x != null && x.isNotEmpty,
+    orElse: () => null,
+  );
 }

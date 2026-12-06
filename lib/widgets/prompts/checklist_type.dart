@@ -15,7 +15,9 @@ Future<ChecklistType?> showChecklistTypePrompt({
           .toList();
     },
     showSearch: false,
-    widgetBuilder: (m) => Text(m.apiValue),
+    widgetBuilder: (m) => Row(
+      children: [Icon(m.icon), const SizedBox(width: 8), Text(m.apiValue)],
+    ),
   );
 
   return value;

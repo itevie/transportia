@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:transportia/api/api.dart';
 import 'package:transportia/api/checklist_item.dart';
 import 'package:transportia/api/tx_line.dart';
+import 'package:transportia/constants.dart';
 
 class ApiChecklist {
   final int id;
@@ -56,11 +57,30 @@ class ApiChecklist {
     return ApiChecklist.fromJson(response);
   }
 
-  Future<List<ApiChecklistItem>> getItems() async {
-    final response = await Api().get("/route-checklists/$id/items");
+  Future<List<ApiChecklistItem>> getItems({
+    String? search,
+    int? pageLength = pageSize,
+    int? offset,
+    bool? completed,
+  }) async {
+    String query = "";
 
-    return (response as List)
-        .map((item) => ApiChecklistItem.fromJson(item))
+    var parts = [
+      ("search", search),
+      ("page_length", pageLength),
+      ("offset", offset),
+      ("completed", completed),
+    ].where((x) => x.$2 != null);
+
+    for (var x in parts.indexed) {
+      query += x.$1 == 0 ? "?" : "&";
+      query += "${x.$2.$1}=${Uri.encodeQueryComponent(x.$2.$2.toString())}";
+    }
+
+    final data = await Api().get("/route-checklists/$id/items$query");
+
+    return (data as List)
+        .map((json) => ApiChecklistItem.fromJson(json))
         .toList();
   }
 
@@ -99,11 +119,19 @@ class ApiChecklist {
 
     return data as int;
   }
+
+  Future<void> update(String title, String? description) async {
+    await Api().patch("/route-checklists/$id", {
+      "title": title,
+      "description": description,
+    });
+  }
 }
 
 enum ChecklistType {
   service(0, "Service", Icons.route),
-  vehicle(1, "Vehicle", Icons.directions_bus);
+  vehicle(1, "Vehicle", Icons.directions_bus),
+  tram(2, "Tram", Icons.tram);
 
   final int value;
   final String apiValue;

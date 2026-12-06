@@ -40,7 +40,7 @@ class _TSearchBarState extends State<TSearchBar> {
   void _onChanged(String value) {
     _debounce?.cancel();
 
-    _debounce = Timer(const Duration(seconds: 1), () {
+    _debounce = Timer(const Duration(milliseconds: 500), () {
       widget.onChanged(value);
     });
   }
@@ -54,15 +54,11 @@ class _TSearchBarState extends State<TSearchBar> {
 
   @override
   Widget build(BuildContext context) {
-    return TextField(
+    return SearchBar(
       controller: _controller,
       onChanged: _onChanged,
-      decoration: InputDecoration(
-        hintText: widget.hintText,
-        prefixIcon: const Icon(Icons.search),
-        border: const OutlineInputBorder(),
-        isDense: true,
-      ),
+      hintText: widget.hintText,
+      leading: const Icon(Icons.search),
     );
   }
 }

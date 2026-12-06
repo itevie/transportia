@@ -3,17 +3,18 @@ import 'package:transportia/api/comment.dart';
 import 'package:transportia/api/favourites.dart';
 import 'package:transportia/api/model_bus.dart';
 import 'package:transportia/api/photo.dart';
-import 'package:transportia/api/tram.dart';
+import 'package:transportia/api/train.dart';
 import 'package:transportia/api/tram_photo_details.dart';
 import 'package:transportia/widgets/util/cm_base.dart';
 import 'package:transportia/widgets/util/object_labels.dart';
+import 'package:transportia/widgets/util/sub_text.dart';
 import 'package:transportia/widgets/util/tab_bar.dart';
 import 'package:transportia/widgets/favourite_icon.dart';
 import 'package:transportia/widgets/lists/photo_list.dart';
 import 'package:transportia/widgets/util/withdrawn.dart';
 
 class TramPage extends StatefulWidget {
-  final ApiTram vehicle;
+  final ApiTrain vehicle;
   const TramPage({super.key, required this.vehicle});
 
   @override
@@ -21,7 +22,7 @@ class TramPage extends StatefulWidget {
 }
 
 class _TramPageState extends State<TramPage> {
-  late ApiTram vehicle;
+  late ApiTrain vehicle;
   List<ApiPhoto> photos = [];
   List<ApiComment> comments = [];
   List<ApiModelBus> potentialModels = [];
@@ -37,7 +38,8 @@ class _TramPageState extends State<TramPage> {
   }
 
   void load({bool reload = false}) async {
-    final loadedPhotos = await ApiTramPhotoDetails.fetchAll(
+    final loadedPhotos = await ApiTrainPhotoDetails.fetchAll(
+      vehicle.trainType == ApiTrainType.tramLightRail ? true : false,
       tdVehicleId: vehicle.id,
     );
 
@@ -51,7 +53,7 @@ class _TramPageState extends State<TramPage> {
     // }
 
     setState(() {
-      photos = loadedPhotos;
+      photos = loadedPhotos.items;
       // potentialModels = matches;
     });
   }
@@ -67,7 +69,7 @@ class _TramPageState extends State<TramPage> {
   // }
 
   void loadVehicle() async {
-    final vehicle = await ApiTram.get(widget.vehicle.id);
+    final vehicle = await ApiTrain.get(widget.vehicle.id);
 
     setState(() {
       if (vehicle != null) this.vehicle = vehicle;
@@ -99,10 +101,14 @@ class _TramPageState extends State<TramPage> {
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
-                            if (vehicle.withdrawn) ...[
-                              const SizedBox(width: 8),
-                              const Withdrawn(),
-                            ],
+                            const SizedBox(width: 8),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                SubText(vehicle.status.displayName),
+                                SubText(vehicle.trainType.displayName),
+                              ],
+                            ),
                           ],
                         ),
 

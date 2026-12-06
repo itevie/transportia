@@ -71,7 +71,10 @@ class _CommentThreadState extends State<CommentThread> {
             crossAxisAlignment: CrossAxisAlignment.center,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              ProfilePicture(usage: ProfilePictureUsage.nextToName),
+              ProfilePicture(
+                url: user.user?.pfp,
+                usage: ProfilePictureUsage.nextToName,
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: TextField(

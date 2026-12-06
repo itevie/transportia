@@ -45,7 +45,9 @@ class _ModelBusOwnershipSearchPageState
         context.go("/model-bus-ownerships/create");
       },
       results: () => Expanded(
-        child: SingleChildScrollView(child: ModelBusList(modelBuses: models)),
+        child: SingleChildScrollView(
+          child: ModelBusList(modelBuses: withOwnerships(models)),
+        ),
       ),
       // resultsTable: () => Expanded(child: ModelBusListRows(vehicles: models)),
     );

@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:transportia/api/tram.dart';
+import 'package:transportia/api/train.dart';
 import 'package:transportia/widgets/util/cm_base.dart';
 import 'package:transportia/widgets/util/seach_results_table.dart';
 
-class TramListRow extends StatelessWidget {
-  final List<ApiTram> vehicles;
+class TrainListRows extends StatelessWidget {
+  final List<ApiTrain> vehicles;
   final VoidCallback? reload;
 
-  const TramListRow({super.key, required this.vehicles, this.reload});
+  const TrainListRows({super.key, required this.vehicles, this.reload});
 
   @override
   Widget build(BuildContext context) {
-    return SearchResultsTable<ApiTram>(
+    return SearchResultsTable<ApiTrain>(
       columns: [
         (
           'Fleet',
@@ -21,30 +21,31 @@ class TramListRow extends StatelessWidget {
             context.go("/vehicle/${v.id}");
           },
         ),
+        ('Class', 100, null),
         (
           'Operator',
-          150,
+          null,
           (v) {
             context.go("/operator/${v.operator?.id}");
           },
         ),
-        ('Garage', 150, null),
-
-        ('Vehicle Type', null, null),
+        // ('Garage', 150, null),
         ('Name', null, null),
 
         // ('Livery', null, null),
         // ('Badges', 70, null),
+        ('Type', 150, null),
+        ('Status', 90, null),
         ('Actions', 60, null),
       ],
-      builder: (ApiTram vehicle) {
+      builder: (ApiTrain vehicle) {
         return (
           {
             'Fleet': Text(vehicle.fleet),
             'Operator': Text(vehicle.operator?.name ?? ""),
             'Garage': Text(vehicle.garage ?? ""),
             'Name': Text(vehicle.name ?? ""),
-            'Vehicle Type': Text(vehicle.tramType?.name ?? ""),
+            'Class': Text(vehicle.classObj?.name ?? ""),
             // 'Livery': vehicle.livery != null
             //     ? Row(
             //         children: [
@@ -61,6 +62,8 @@ class TramListRow extends StatelessWidget {
             //       )
             //     : const SizedBox.shrink(),
             // 'Badges': Wrap(children: [...vehicleIcons(vehicle)]),
+            'Status': Text(vehicle.status.displayName),
+            'Type': Text(vehicle.trainType.displayName),
             'Actions': Row(children: [createCm(context, [], vehicle)]),
           },
           vehicle.withdrawn ? Colors.red.withValues(alpha: 0.25) : null,

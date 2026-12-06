@@ -56,7 +56,10 @@ class _CommentWidgetState extends State<CommentWidget> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ProfilePicture(usage: ProfilePictureUsage.nextToName),
+            ProfilePicture(
+              url: user.user?.pfp,
+              usage: ProfilePictureUsage.nextToName,
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: Column(

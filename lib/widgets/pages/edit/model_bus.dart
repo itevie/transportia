@@ -447,7 +447,9 @@ class _ModelBusEditPageState extends State<ModelBusEditPage> {
         //   },
         // ),
       ],
-      child: ModelBusCard(model: make()), //TramCard(vehicle: make()),
+      child: ModelBusCard(
+        model: ModelBusWithOwnership(model: make(), ownership: null),
+      ), //TramCard(vehicle: make()),
     );
   }
 }

@@ -2,16 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:transportia/api/comment.dart';
 import 'package:transportia/api/photo.dart';
-import 'package:transportia/api/tram.dart';
-import 'package:transportia/api/tram_livery.dart';
-import 'package:transportia/api/tram_operator.dart';
+import 'package:transportia/api/train.dart';
+import 'package:transportia/api/train_livery.dart';
+import 'package:transportia/api/train_operator.dart';
 import 'package:transportia/api/tram_photo_details.dart';
 import 'package:transportia/widgets/lists/photo_list.dart';
 import 'package:transportia/widgets/util/sub_text.dart';
 import 'package:transportia/widgets/util/tab_bar.dart';
 
 class TramOperatorPage extends StatefulWidget {
-  final ApiTramOperator operator;
+  final ApiTrainOperator operator;
   const TramOperatorPage({super.key, required this.operator});
 
   @override
@@ -20,9 +20,9 @@ class TramOperatorPage extends StatefulWidget {
 
 class _TramOperatorPageState extends State<TramOperatorPage> {
   // List<ApiTxLine> lines = [];
-  List<ApiTram> vehicles = [];
-  List<ApiTramLivery> liveries = [];
-  Map<String, List<ApiTram>> vehiclesMapped = {};
+  List<ApiTrain> vehicles = [];
+  List<ApiTrainLivery> liveries = [];
+  Map<String, List<ApiTrain>> vehiclesMapped = {};
   List<ApiComment> comments = [];
   List<ApiPhoto> photos = [];
 
@@ -39,21 +39,22 @@ class _TramOperatorPageState extends State<TramOperatorPage> {
     //   pageLength: 1000,
     // );
 
-    final loadedVehicles = await ApiTram.search(
+    final loadedVehicles = await ApiTrain.search(
       operatorId: widget.operator.id,
       pageLength: 1000,
     );
 
-    final photos = await ApiTramPhotoDetails.fetchAll(
+    final photos = await ApiTrainPhotoDetails.fetchAll(
+      false,
       tdOperatorId: widget.operator.id,
     );
 
-    Map<String, List<ApiTram>> mapped = {};
+    Map<String, List<ApiTrain>> mapped = {};
     List<int> liveryIds = [];
-    List<ApiTramLivery> liveries = [];
+    List<ApiTrainLivery> liveries = [];
 
     for (var v in loadedVehicles) {
-      final t = v.tramType?.name ?? "Unknown Type";
+      final t = v.classObj?.name ?? "Unknown Type";
       if (mapped[t] == null) mapped[t] = [];
       mapped[t]!.add(v);
 
@@ -68,7 +69,7 @@ class _TramOperatorPageState extends State<TramOperatorPage> {
       vehicles = loadedVehicles;
       vehiclesMapped = mapped;
       this.liveries = liveries;
-      this.photos = photos;
+      this.photos = photos.items;
     });
   }
 

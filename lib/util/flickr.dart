@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:http/http.dart' as http;
+import 'package:transportia/api/api.dart';
 
 class FlickrPhoto {
   final String title;
@@ -23,21 +23,11 @@ class FlickrPhoto {
 }
 
 Future<List<FlickrPhoto>> fetchFlickrByTags(String tags) async {
-  final uri = Uri.parse(
-    'https://www.flickr.com/services/feeds/photos_public.gne'
-    '?tags=$tags'
-    '&format=json'
-    '&nojsoncallback=1',
+  final response = await Api().get(
+    '/flickr?tags=${Uri.encodeQueryComponent(tags)}',
   );
 
-  final res = await http.get(uri);
-
-  if (res.statusCode != 200) {
-    throw Exception('Failed to load Flickr feed');
-  }
-
-  final data = jsonDecode(res.body);
-  final items = data['items'] as List;
+  final items = response['items'] as List;
 
   return items.map((e) => FlickrPhoto.fromJson(e)).toList();
 }

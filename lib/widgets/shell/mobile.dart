@@ -8,6 +8,7 @@ import 'package:transportia/widgets/profile_picture.dart';
 import 'package:transportia/widgets/shell/drawer.dart';
 import 'package:transportia/widgets/shell/util.dart';
 import 'package:transportia/widgets/util/page_container.dart';
+import 'package:transportia/widgets/util/sub_text.dart';
 
 class MobileTransportiaShell extends StatelessWidget {
   const MobileTransportiaShell({super.key, required this.child});
@@ -62,17 +63,27 @@ class MobileTransportiaShell extends StatelessWidget {
     final currentPath = GoRouterState.of(context).uri.path;
     final basePath = getBasePath(currentPath);
 
-    final title = getShellTitle(currentPath);
-
-    final wantsPadding = paddedPaths.contains(basePath);
+    //  paddedPaths.contains(basePath);
 
     final mobileNavbar = context.watch<MobileSidebarStore>().entries;
     final topbarEntries = context.watch<MobileSidebarStore>().topBarEntries;
     final selectedIndex = _getSelectedIndex(currentPath, mobileNavbar);
+    final sidebarEntries = getSidebarEntries();
+
+    Widget makeSideBar(IconData icon, String label, String goTo) {
+      return ListTile(
+        leading: Icon(icon),
+        title: Text(label),
+        selected: basePath == goTo,
+        onTap: () => _goTo(context, goTo),
+      );
+    }
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(title, overflow: TextOverflow.ellipsis),
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         actions: [
           ...topbarEntries.map((x) => x.renderButton(context)),
           // IconButton(
@@ -96,20 +107,97 @@ class MobileTransportiaShell extends StatelessWidget {
               }
             },
             icon: user.loggedIn
-                ? ProfilePicture(usage: ProfilePictureUsage.tiny)
+                ? ProfilePicture(
+                    url: user.user?.pfp,
+                    usage: ProfilePictureUsage.tiny,
+                  )
                 : const Icon(Icons.account_circle_outlined),
           ),
           // const SizedBox(width: 4),
         ],
       ),
 
-      drawer: ShellDrawer(
-        currentPath: currentPath,
-        userLoggedIn: user.loggedIn,
-        onNavigate: (path) => _goTo(context, path),
+      drawer: Drawer(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: ListView(
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(16, 40, 16, 16),
+                    child: Text(
+                      'Transportia',
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  ...sidebarEntries.map(
+                    (x) => x.renderDrawer(
+                      context,
+                      // callback: isMobile(context)
+                      //     ? () => Navigator.pop(context)
+                      //     : null,
+                    ),
+                  ),
+                  // makeSideBar(Icons.home, 'Home', '/'),
+                  // makeSideBar(Icons.forum, 'Forum', '/forums'),
+                  // Divider(),
+                  // makeSideBar(Icons.photo, 'Bus Photos', '/photos'),
+                  // makeSideBar(
+                  //   Icons.directions_bus,
+                  //   'Bus Search',
+                  //   '/vehicles',
+                  // ),
+                  // Divider(),
+                  // makeSideBar(Icons.tram, 'Tram Photos', '/tram-photos'),
+                  // makeSideBar(Icons.tram, 'Tram Search', '/trams'),
+                  // makeSideBar(
+                  //   Icons.campaign,
+                  //   'Tram Announcements',
+                  //   '/tram-announcements',
+                  // ),
+                  // Divider(),
+                  // makeSideBar(
+                  //   Icons.directions_bus,
+                  //   'Model Bus Photos',
+                  //   '/model-bus-photos',
+                  // ),
+                  // makeSideBar(
+                  //   Icons.directions_bus,
+                  //   'Model Directory',
+                  //   '/model-buses',
+                  // ),
+                  // if (user.loggedIn)
+                  //   makeSideBar(
+                  //     Icons.directions_bus,
+                  //     'My Models',
+                  //     '/my-model-buses',
+                  //   ),
+                  // makeSideBar(
+                  //   Icons.directions_bus,
+                  //   'Model Listings',
+                  //   '/model-bus-listings',
+                  // ),
+                ],
+              ),
+            ),
+            if (user.loggedIn) ...[
+              Padding(
+                padding: EdgeInsetsGeometry.only(left: 16),
+                child: SubText("You"),
+              ),
+              makeSideBar(Icons.route, 'Checklists', '/checklists'),
+              makeSideBar(Icons.favorite, 'Favourites', '/favourites'),
+              makeSideBar(Icons.settings, 'Settings', '/settings'),
+            ],
+          ],
+        ),
       ),
 
-      body: wantsPadding ? PageContainer(child: child) : child,
+      body: child,
 
       bottomNavigationBar: NavigationBar(
         selectedIndex: selectedIndex,

@@ -45,6 +45,18 @@ class _SidebarSettingsPageState extends State<SidebarSettingsPage> {
         children: [
           PanelWithHeader(
             title: "Sidebar Entries",
+            actions: [
+              IconButton(
+                onPressed: () {
+                  setState(() {
+                    disabled = [];
+                  });
+
+                  save();
+                },
+                icon: const Icon(Icons.undo),
+              ),
+            ],
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [

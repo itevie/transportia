@@ -49,7 +49,7 @@ class _ModelBusPageState extends State<ModelBusPage> {
     // }
 
     setState(() {
-      photos = loadedPhotos;
+      photos = loadedPhotos.items;
       potentialModels = matches;
     });
   }

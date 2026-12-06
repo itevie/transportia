@@ -4,9 +4,11 @@ import 'package:transportia/api/bt_livery.dart';
 import 'package:transportia/api/bt_vehicle.dart';
 import 'package:transportia/api/bt_vehicle_type.dart';
 import 'package:transportia/api/model_bus.dart';
+import 'package:transportia/api/model_bus_ownership.dart';
 import 'package:transportia/api/photo.dart';
-import 'package:transportia/api/tram.dart';
-import 'package:transportia/api/tram_operator.dart';
+import 'package:transportia/api/train.dart';
+import 'package:transportia/api/train_operator.dart';
+import 'package:transportia/api/tx_line.dart';
 import 'package:transportia/api/tx_operator.dart';
 import 'package:transportia/api/user.dart';
 
@@ -99,12 +101,12 @@ Future<ApiBtVehicleType?> getVehicleType(String id) async {
   return ApiBtVehicleType.get(int.parse(id));
 }
 
-Future<ApiTram?> getTram(String id) async {
-  return ApiTram.get(int.parse(id));
+Future<ApiTrain?> getTram(String id) async {
+  return ApiTrain.get(int.parse(id));
 }
 
-Future<ApiTramOperator?> getTramOperator(String id) async {
-  return ApiTramOperator.get(int.parse(id));
+Future<ApiTrainOperator?> getTramOperator(String id) async {
+  return ApiTrainOperator.get(int.parse(id));
 }
 
 Future<ApiUser?> getUser(String id) async {
@@ -113,6 +115,13 @@ Future<ApiUser?> getUser(String id) async {
 
 Future<ApiModelBus?> getModelBus(String id) async {
   return ApiModelBus.get(int.parse(id));
+}
+
+Future<ApiModelBusOwnership?> getModelBusOwnership(
+  String id,
+  int userId,
+) async {
+  return ApiModelBusOwnership.get(int.parse(id), userId);
 }
 
 // Future<ApiModelBus?> getModelBusListing(String id) async {
@@ -145,7 +154,10 @@ Future<ApiBtVehicleType?> getOptionalVehicleType(String? id) async {
 
 Future<ApiTxOperator?> getOptionalOperator(String? id) async {
   if (id == null) return null;
-  print(id);
-  print(await ApiTxOperator.get(id));
   return ApiTxOperator.get(id);
+}
+
+Future<ApiTxLine?> getOptionalLine(String? id) async {
+  if (id == null) return null;
+  return ApiTxLine.get(id);
 }

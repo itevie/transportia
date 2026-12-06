@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:transportia/api/tram_operator.dart';
+import 'package:transportia/api/train_operator.dart';
 
 class TramOperatorView extends StatelessWidget {
-  final ApiTramOperator operator;
+  final ApiTrainOperator operator;
 
   const TramOperatorView({super.key, required this.operator});
 

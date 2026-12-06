@@ -7,6 +7,7 @@ import 'package:mime/mime.dart' show lookupMimeType;
 import 'package:transportia/api/api.dart';
 import 'package:transportia/api/bus_photo_details.dart';
 import 'package:transportia/api/model_bus_photo_details.dart';
+import 'package:transportia/api/paginated_response.dart';
 import 'package:transportia/api/photo_rating_response.dart';
 import 'package:transportia/api/tram_photo_details.dart';
 import 'package:transportia/api/user.dart';
@@ -26,10 +27,11 @@ class ApiPhoto {
   final String? description;
   final String createdAt;
   final Map<String, dynamic> originalJson;
+  final Map<String, dynamic>? exif;
   final bool? isFavourited;
 
   ApiBusPhotoDetails? bus;
-  ApiTramPhotoDetails? tram;
+  ApiTrainPhotoDetails? train;
   ApiModelBusPhotoDetails? modelBus;
 
   String get displyName {
@@ -39,9 +41,11 @@ class ApiPhoto {
       if (bus != null && bus!.dFleet != null && bus!.dReg != null) {
         return "${bus!.dFleet} ${bus!.dReg} ${bus?.dVehicleType?.name}";
       }
-    } else if (photoType == PhotoType.tram) {
-      if (tram != null && tram!.dFleet != null && tram!.dVehicleType != null) {
-        return "${tram!.dFleet} - ${tram!.dVehicleType?.name}";
+    } else if (photoType == PhotoType.tram || photoType == PhotoType.train) {
+      if (train != null &&
+          train!.dFleet != null &&
+          train!.dVehicleType != null) {
+        return "${train!.dFleet} - ${train!.dVehicleType?.name}";
       }
     } else if (photoType == PhotoType.modelBus) {
       if (modelBus != null && modelBus!.matchedModel != null) {
@@ -67,6 +71,7 @@ class ApiPhoto {
     required this.createdAt,
     required this.originalJson,
     required this.isFavourited,
+    required this.exif,
   });
 
   factory ApiPhoto.fromJson(Map<String, dynamic> json) {
@@ -84,14 +89,18 @@ class ApiPhoto {
       description: json["description"],
       createdAt: json["created_at"],
       isFavourited: json["is_favourited"],
+      exif: json["exif"] == null
+          ? null
+          : Map<String, dynamic>.from(json["exif"] ?? {}),
       originalJson: json,
     );
 
     if (json["obj_details"] != null) {
       if (photo.photoType == PhotoType.bus) {
         photo.bus = ApiBusPhotoDetails.fromJson(json["obj_details"], photo.id);
-      } else if (photo.photoType == PhotoType.tram) {
-        photo.tram = ApiTramPhotoDetails.fromJson(
+      } else if (photo.photoType == PhotoType.tram ||
+          photo.photoType == PhotoType.train) {
+        photo.train = ApiTrainPhotoDetails.fromJson(
           json["obj_details"],
           photo.id,
         );
@@ -112,13 +121,23 @@ class ApiPhoto {
     return ApiPhoto.fromJson(data);
   }
 
-  static Future<List<ApiPhoto>> fetchAll({
+  static Future<ApiPhotoNavigation> fetchNavigation(
+    int id,
+    PhotoType photoType,
+  ) async {
+    final data = await Api().get("/photos/${photoType.value}/$id/navigation");
+
+    return ApiPhotoNavigation.fromJson(data);
+  }
+
+  static Future<ApiPaginationResponse<ApiPhoto>> fetchAll({
     int? id,
     int? authorId,
     PhotoType? photoType,
     String? title,
     String? description,
     String? search,
+    String? unique,
     int? pageLength = pageSize,
     int? offset,
   }) async {
@@ -131,6 +150,7 @@ class ApiPhoto {
       ("title", title),
       ("description", description),
       ("search", search),
+      ("unique", unique),
       ("page_length", pageLength?.toString()),
       ("offset", offset?.toString()),
     ].where((x) => x.$2 != null);
@@ -142,13 +162,14 @@ class ApiPhoto {
 
     final data = await Api().get("/photos$query");
 
-    return (data as List).map((json) => ApiPhoto.fromJson(json)).toList();
+    return ApiPaginationResponse<ApiPhoto>.fromJson(data, ApiPhoto.fromJson);
   }
 
   static Future<List<ApiPhoto>> upload(
     List<XFile> files,
     PhotoType type, {
-    void Function(String file, double progress)? onProgress,
+    void Function(String file, double progress, int current, int max)?
+    onProgress,
   }) async {
     final uploaded = <ApiPhoto>[];
 
@@ -157,9 +178,11 @@ class ApiPhoto {
       BaseOptions(baseUrl: Api().baseUrl, headers: Api().headers()),
     );
 
-    for (final file in files) {
+    for (final part in files.indexed) {
+      final file = part.$2;
+
       // Start progress for this file.
-      onProgress?.call(file.name, 0);
+      onProgress?.call(file.name, 0, part.$1, files.length);
 
       final bytes = await file.readAsBytes();
 
@@ -183,13 +206,13 @@ class ApiPhoto {
           if (total > 0) {
             final progress = (sent / total * 100).clamp(0.0, 100.0).toDouble();
 
-            onProgress?.call(file.name, progress);
+            onProgress?.call(file.name, progress, part.$1, files.length);
           }
         },
       );
 
       // The upload has completed successfully.
-      onProgress?.call(file.name, 100);
+      onProgress?.call(file.name, 100, part.$1, files.length);
 
       uploaded.add(
         ApiPhoto.fromJson(Map<String, dynamic>.from(response.data[0] as Map)),
@@ -197,6 +220,29 @@ class ApiPhoto {
     }
 
     return uploaded;
+  }
+
+  static Future<Map<String, (XFile, ApiPhoto)>> checkFilenames(
+    List<XFile> files,
+  ) async {
+    final response = await Api().post(
+      "/photos/check-filenames",
+      files.map((file) => file.name).toList(),
+    );
+
+    final matching = <String, (XFile, ApiPhoto)>{};
+    final data = Map<String, dynamic>.from(response as Map);
+
+    for (final entry in data.entries) {
+      final file = files.firstWhere((file) => file.name == entry.key);
+
+      matching[entry.key] = (
+        file,
+        ApiPhoto.fromJson(Map<String, dynamic>.from(entry.value as Map)),
+      );
+    }
+
+    return matching;
   }
 
   Future<void> updatePhoto({String? title, String? description}) async {
@@ -211,6 +257,10 @@ class ApiPhoto {
     }
 
     await Api().patch("/photos/$id", body);
+  }
+
+  Future<void> updatePhotoType(PhotoType type) async {
+    await Api().patch("/photos/$id/photo-type/${type.value}", {});
   }
 
   Future<ApiPhotoRatingResponse> setRating(int rating) async {
@@ -291,4 +341,18 @@ enum PhotoOrderBy {
     PhotoOrderBy.highestRated => 'Highest rated',
     PhotoOrderBy.lowestRated => 'Lowest rated',
   };
+}
+
+class ApiPhotoNavigation {
+  final int? previousId;
+  final int? nextId;
+
+  ApiPhotoNavigation({this.previousId, this.nextId});
+
+  factory ApiPhotoNavigation.fromJson(Map<String, dynamic> json) {
+    return ApiPhotoNavigation(
+      previousId: json['previous_id'],
+      nextId: json['next_id'],
+    );
+  }
 }

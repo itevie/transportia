@@ -24,8 +24,8 @@ class TramAudioAnnouncementList extends StatelessWidget {
           physics: const NeverScrollableScrollPhysics(),
           gridDelegate: responsiveGridDelegate(
             context,
-            minCardHeight: 250,
-            minCardWidth: 225,
+            minCardHeight: 275,
+            minCardWidth: 200,
           ),
           itemCount: announcements.length,
           itemBuilder: (context, index) {

@@ -15,7 +15,7 @@ class CsvOptions {
 
 class EditObjectPage extends StatefulWidget {
   final String title;
-  final Widget child;
+  final Widget? child;
   final Future<void> Function() onSave;
   final List<Widget> options;
   final CsvOptions? csvOptions;
@@ -25,7 +25,7 @@ class EditObjectPage extends StatefulWidget {
     required this.onSave,
     required this.title,
     required this.options,
-    required this.child,
+    this.child,
     this.csvOptions,
   });
 
@@ -149,7 +149,8 @@ class _EditObjectPageState extends State<EditObjectPage> {
                   ],
                 ),
               ),
-              SizedBox(width: 320, child: widget.child),
+              if (widget.child != null)
+                SizedBox(width: 320, child: widget.child),
             ],
           ),
         ),

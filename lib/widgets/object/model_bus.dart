@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:transportia/api/model_bus.dart';
 import 'package:transportia/api/model_bus_ownership.dart';
 import 'package:transportia/theme.dart';
@@ -11,22 +12,27 @@ import 'package:transportia/widgets/util/no_photo.dart';
 import 'package:transportia/widgets/util/sub_text.dart';
 
 class ModelBusCard extends StatefulWidget {
-  final ApiModelBus model;
-  final ApiModelBusOwnership? ownership;
+  // final ApiModelBus model;
+  // final ApiModelBusOwnership? ownership;
+  final ModelBusWithOwnership model;
   final bool dummy;
 
-  const ModelBusCard({
-    super.key,
-    required this.model,
-    this.ownership,
-    this.dummy = false,
-  });
+  const ModelBusCard({super.key, required this.model, this.dummy = false});
 
   @override
   State<ModelBusCard> createState() => _ModelBusCardState();
 }
 
 class _ModelBusCardState extends State<ModelBusCard> {
+  bool detailsExpanded = true;
+
+  @override
+  void initState() {
+    super.initState();
+
+    detailsExpanded = widget.model.ownership != null ? false : true;
+  }
+
   Widget _linkedText({
     required String text,
     String? id,
@@ -79,7 +85,7 @@ class _ModelBusCardState extends State<ModelBusCard> {
     );
   }
 
-  Widget _section(String title, List<Widget> children) {
+  Widget _section(String title, List<Widget> children, {bool? expanded}) {
     if (children.isEmpty) return const SizedBox.shrink();
 
     return Padding(
@@ -87,9 +93,31 @@ class _ModelBusCardState extends State<ModelBusCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
-          const SizedBox(height: 6),
-          ...children,
+          InkWell(
+            onTap: widget.model.ownership != null
+                ? () {
+                    setState(() {
+                      detailsExpanded = !detailsExpanded;
+                    });
+                  }
+                : null,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                if (widget.model.ownership != null) ...[
+                  const SizedBox(width: 4),
+                  Icon(
+                    detailsExpanded ? Icons.expand_more : Icons.chevron_right,
+                  ),
+                ],
+              ],
+            ),
+          ),
+          if (detailsExpanded) ...[const SizedBox(height: 6), ...children],
         ],
       ),
     );
@@ -97,73 +125,84 @@ class _ModelBusCardState extends State<ModelBusCard> {
 
   @override
   Widget build(BuildContext context) {
+    final numberFormat = NumberFormat('#,##0');
+
     final model = widget.model;
 
     final vehicleDetails = <Widget>[];
 
-    var operator = oneOf([model.operatorObj?.displayName, model.operator]);
+    var operator = oneOf([
+      model.model.operatorObj?.displayName,
+      model.model.operator,
+    ]);
     if (operator != null) {
       vehicleDetails.add(
         _detail(
           Icons.business,
           _linkedText(
             text: operator,
-            id: model.operatorLink,
+            id: model.model.operatorLink,
             route: '/operator/:id',
           ),
         ),
       );
     }
 
-    var livery = oneOf([model.liveryObj?.name, model.livery]);
+    var livery = oneOf([model.model.liveryObj?.name, model.model.livery]);
     if (livery != null) {
       vehicleDetails.add(
         _detail2(
-          isLinux() || model.liveryObj == null
+          isLinux() || model.model.liveryObj == null
               ? Icon(Icons.palette, color: Colors.grey, size: 16)
-              : LiveryView(livery: model.liveryObj!, size: 16),
+              : LiveryView(livery: model.model.liveryObj!, size: 16),
           _linkedText(
             text: livery,
-            id: model.liveryLink.toString(),
+            id: model.model.liveryLink.toString(),
             route: '/livery/:id',
           ),
         ),
       );
     }
 
-    var fleet = oneOf([model.vehicleObj?.fleet, model.fleetNumber]);
-    var reg = oneOf([model.vehicleObj?.reg, model.registration]);
+    var fleet = oneOf([model.model.vehicleObj?.fleet, model.model.fleetNumber]);
+    var reg = oneOf([model.model.vehicleObj?.reg, model.model.registration]);
     if (reg != null || fleet != null) {
       vehicleDetails.add(
         _detail(
           Icons.numbers,
           _linkedText(
             text: [?reg, ?fleet].join(' - '),
-            id: model.vehicleLink.toString(),
+            id: model.model.vehicleLink.toString(),
             route: '/vehicle/:id',
           ),
         ),
       );
     }
 
-    var vehicleType = oneOf([model.vehicleTypeObj?.name, model.vehicleType]);
+    var vehicleType = oneOf([
+      model.model.vehicleTypeObj?.name,
+      model.model.vehicleType,
+    ]);
     if (vehicleType != null) {
       vehicleDetails.add(
         _detail(
           Icons.directions_bus,
           _linkedText(
             text: vehicleType,
-            id: model.vehicleTypeLink.toString(),
+            id: model.model.vehicleTypeLink.toString(),
             route: '/vehicle-type/:id',
           ),
         ),
       );
     }
 
-    var routeNumber = oneOf([model.routeObj?.name, model.routeNumber]);
+    var routeNumber = oneOf([
+      model.model.routeObj?.name,
+      model.model.routeNumber,
+    ]);
     var destination = oneOf([
-      model.destination,
-      model.routeObj?.outboundDescription,
+      model.model.destination,
+      model.model.routeObj?.outboundDescription,
     ]);
     if (routeNumber != null || destination != null) {
       vehicleDetails.add(
@@ -171,10 +210,10 @@ class _ModelBusCardState extends State<ModelBusCard> {
           Icons.route,
           _linkedText(
             text: [
-              if (model.routeNumber != null) model.routeNumber!,
-              if (model.destination != null) model.destination!,
+              if (model.model.routeNumber != null) model.model.routeNumber!,
+              if (model.model.destination != null) model.model.destination!,
             ].join(' - '),
-            id: model.routeLink,
+            id: model.model.routeLink,
             route: '/route/:id',
           ),
         ),
@@ -187,7 +226,7 @@ class _ModelBusCardState extends State<ModelBusCard> {
         onTap: widget.dummy
             ? null
             : () {
-                context.go('/model-bus/${model.id}');
+                context.go('/model-bus/${model.model.id}');
               },
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -201,11 +240,12 @@ class _ModelBusCardState extends State<ModelBusCard> {
                 children: [
                   Positioned.fill(
                     child:
-                        widget.model.photo == null &&
-                            widget.ownership?.photo == null
+                        widget.model.model.photo == null &&
+                            widget.model.ownership?.photo == null
                         ? noPhoto()
                         : Image.network(
-                            (widget.ownership?.photo ?? widget.model.photo)!
+                            (widget.model.ownership?.photo ??
+                                    widget.model.model.photo)!
                                 .withSize(150),
                             fit: BoxFit.cover,
                           ),
@@ -218,21 +258,6 @@ class _ModelBusCardState extends State<ModelBusCard> {
                       child: createCm(context, [
                         CmContext.hasPhoto,
                       ], widget.model),
-                      // TODO: Make it work with ownership
-                      // modelBusContextMenu(
-                      //   context,
-                      //   modelBus: widget.model,
-                      //   isTool: true,
-                      //   ownership: widget.ownership,
-                      //   child: IconButton(
-                      //     onPressed: () {},
-                      //     icon: const Icon(Icons.more_vert),
-                      //     style: IconButton.styleFrom(
-                      //       backgroundColor: Colors.black54,
-                      //       foregroundColor: Colors.white,
-                      //     ),
-                      //   ),
-                      // ),
                     ),
                 ],
               ),
@@ -244,22 +269,29 @@ class _ModelBusCardState extends State<ModelBusCard> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    model.manufacturer,
+                    model.model.manufacturer,
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
 
                   Text(
-                    [model.productCode, '1:${model.scale}'].join(' • '),
+                    [
+                      model.model.productCode,
+                      '1:${model.model.scale}',
+                    ].join(' • '),
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
 
                   const SizedBox(height: 4),
 
                   // Vehicle details
-                  _section('Vehicle', vehicleDetails),
+                  _section(
+                    'Vehicle',
+                    vehicleDetails,
+                    expanded: detailsExpanded,
+                  ),
 
                   // Certificate
-                  if (model.hasCertificate)
+                  if (model.model.hasCertificate)
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
                       child: Row(
@@ -270,18 +302,28 @@ class _ModelBusCardState extends State<ModelBusCard> {
                             color: Theme.of(context).colorScheme.primary,
                           ),
                           const SizedBox(width: 6),
-                          Text(
-                            'Certificate (max ${model.certificateMax})',
-                            style: const TextStyle(fontWeight: FontWeight.bold),
-                          ),
+                          if (model.ownership?.certificateNumber != null)
+                            Text(
+                              'Cert #${numberFormat.format(model.ownership!.certificateNumber)}/${numberFormat.format(model.model.certificateMax)}',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            )
+                          else
+                            Text(
+                              'Cert (max ${numberFormat.format(model.model.certificateMax)})',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                         ],
                       ),
                     ),
 
                   // Release information
-                  if (model.released != null) ...[
+                  if (model.model.released != null) ...[
                     const SizedBox(height: 8),
-                    SubText('Released: ${model.released}'),
+                    SubText('Released: ${model.model.released}'),
                   ],
                 ],
               ),

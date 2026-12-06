@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:transportia/api/tram_type.dart';
+import 'package:transportia/api/train_class.dart';
 import 'package:transportia/widgets/util/cm_base.dart';
 
 class TramTypeView extends StatelessWidget {
-  final ApiTramType tramType;
+  final ApiTrainClass tramType;
   final bool isTool;
   final VoidCallback? reload;
 
