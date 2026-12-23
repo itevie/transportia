@@ -3,6 +3,7 @@ import 'package:transportia/api/bt_livery.dart';
 import 'package:transportia/api/bt_vehicle.dart';
 import 'package:transportia/api/bt_vehicle_type.dart';
 import 'package:transportia/api/model_bus_ownership.dart';
+import 'package:transportia/api/paginated_response.dart';
 import 'package:transportia/api/photo.dart';
 import 'package:transportia/api/tx_line.dart';
 import 'package:transportia/api/tx_operator.dart';
@@ -193,7 +194,7 @@ class ApiModelBus {
     );
   }
 
-  static Future<List<ApiModelBus>> search({
+  static Future<ApiPaginationResponse<ApiModelBus>> search({
     String? search,
     String? productCode,
     String? manufacturer,
@@ -249,7 +250,10 @@ class ApiModelBus {
 
     final data = await Api().get("/model-buses$query");
 
-    return (data as List).map((json) => ApiModelBus.fromJson(json)).toList();
+    return ApiPaginationResponse<ApiModelBus>.fromJson(
+      data,
+      ApiModelBus.fromJson,
+    );
   }
 
   static Future<ApiModelBus?> get(int id) async {

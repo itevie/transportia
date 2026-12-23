@@ -14,6 +14,7 @@ import 'package:transportia/widgets/pages/object/photo_details/train.dart';
 import 'package:transportia/widgets/profile_picture.dart';
 import 'package:transportia/widgets/prompts/todo.dart';
 import 'package:transportia/widgets/util/panel.dart';
+import 'package:transportia/widgets/util/shortcut_tooltip.dart';
 
 class PhotoDetails extends StatefulWidget {
   final ApiPhoto photo;
@@ -32,10 +33,10 @@ class PhotoDetails extends StatefulWidget {
   });
 
   @override
-  State<PhotoDetails> createState() => _PhotoDetailsState();
+  State<PhotoDetails> createState() => PhotoDetailsState();
 }
 
-class _PhotoDetailsState extends State<PhotoDetails> {
+class PhotoDetailsState extends State<PhotoDetails> {
   final busPhotoBit = GlobalKey<BusPhotoDetailsBitState>();
   final tramPhotoBit = GlobalKey<TrainPhotoDetailsBitState>();
   final modelBusPhotoBit = GlobalKey<ModelBusPhotoDetailsBitState>();
@@ -51,6 +52,17 @@ class _PhotoDetailsState extends State<PhotoDetails> {
     }
 
     widget.save();
+  }
+
+  KeyEventResult handleKey(KeyEvent ev) {
+    if (!widget.isEditing) return KeyEventResult.ignored;
+    if (widget.photo.photoType == PhotoType.bus) {
+      return busPhotoBit.currentState?.handleKey(ev) ?? KeyEventResult.ignored;
+    } else if (widget.photo.photoType == PhotoType.train ||
+        widget.photo.photoType == PhotoType.tram) {
+      return tramPhotoBit.currentState?.handleKey(ev) ?? KeyEventResult.ignored;
+    }
+    return KeyEventResult.ignored;
   }
 
   @override
@@ -112,27 +124,42 @@ class _PhotoDetailsState extends State<PhotoDetails> {
                                   color: Colors.red,
                                 ),
                               ),
-                              IconButton(
-                                key: Key("cancel"),
-                                onPressed: () {
-                                  widget.setEditing(false);
-                                },
-                                icon: const Icon(Icons.cancel),
+                              shortcutTooltip(
+                                context,
+                                message: "Cancel",
+                                shortcut: "esc",
+                                child: IconButton(
+                                  key: Key("cancel"),
+                                  onPressed: () {
+                                    widget.setEditing(false);
+                                  },
+                                  icon: const Icon(Icons.cancel),
+                                ),
                               ),
-                              IconButton(
-                                onPressed: save,
-                                icon: const Icon(Icons.save),
+                              shortcutTooltip(
+                                context,
+                                message: "Save",
+                                shortcut: "s",
+                                child: IconButton(
+                                  onPressed: save,
+                                  icon: const Icon(Icons.save),
+                                ),
                               ),
                             ],
                           )
                         : Row(
                             children: [
-                              IconButton(
-                                key: Key("edit"),
-                                onPressed: () {
-                                  widget.setEditing(true);
-                                },
-                                icon: const Icon(Icons.edit),
+                              shortcutTooltip(
+                                context,
+                                message: "Edit",
+                                shortcut: "e",
+                                child: IconButton(
+                                  key: Key("edit"),
+                                  onPressed: () {
+                                    widget.setEditing(true);
+                                  },
+                                  icon: const Icon(Icons.edit),
+                                ),
                               ),
                             ],
                           ),

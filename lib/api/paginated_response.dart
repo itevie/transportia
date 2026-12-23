@@ -15,4 +15,8 @@ class ApiPaginationResponse<T> {
           .toList(),
     );
   }
+
+  ApiPaginationResponse<U> copyWith<U>({required List<U> items}) {
+    return ApiPaginationResponse(totalCount: totalCount, items: items);
+  }
 }

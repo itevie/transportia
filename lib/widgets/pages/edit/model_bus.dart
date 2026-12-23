@@ -368,14 +368,17 @@ class _ModelBusEditPageState extends State<ModelBusEditPage> {
 
         SubText("Certificate"),
 
-        InputBoolField(
-          label: "Has Certificate?",
-          value: hasCertificate,
-          onChanged: (v) {
-            setState(() {
-              hasCertificate = v ?? false;
-            });
-          },
+        SizedBox(
+          width: 250,
+          child: InputBoolField(
+            label: "Has Certificate?",
+            value: hasCertificate,
+            onChanged: (v) {
+              setState(() {
+                hasCertificate = v ?? false;
+              });
+            },
+          ),
         ),
 
         if (hasCertificate)

@@ -44,7 +44,7 @@ class _LiveryPageState extends State<LiveryPage> {
 
     setState(() {
       // photos = loadedPhotos;
-      potentialModels = matches;
+      potentialModels = matches.items;
     });
   }
 

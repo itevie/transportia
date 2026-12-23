@@ -1,4 +1,5 @@
 import 'package:transportia/api/api.dart';
+import 'package:transportia/api/paginated_response.dart';
 import 'package:transportia/api/photo.dart';
 import 'package:transportia/api/train_livery.dart';
 import 'package:transportia/api/train_class.dart';
@@ -108,7 +109,7 @@ class ApiTrain {
     );
   }
 
-  static Future<List<ApiTrain>> search({
+  static Future<ApiPaginationResponse<ApiTrain>> search({
     String? search,
     int? operatorId,
     String? fleet,
@@ -148,7 +149,7 @@ class ApiTrain {
 
     final data = await Api().get("/trains$query");
 
-    return (data as List).map((json) => ApiTrain.fromJson(json)).toList();
+    return ApiPaginationResponse<ApiTrain>.fromJson(data, ApiTrain.fromJson);
   }
 
   static Future<ApiTrain?> get(int id) async {

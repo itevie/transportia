@@ -21,7 +21,7 @@ class TrainSearchPage extends StatelessWidget {
       initFilters: (filters) {
         filters.offset = 0;
       },
-      query: (filters) async {
+      queryPaginated: (filters) async {
         return await ApiTrain.search(
           search: filters.query == null || filters.query!.isEmpty
               ? null

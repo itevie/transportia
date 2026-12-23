@@ -6,16 +6,9 @@ import 'package:transportia/api/user.dart';
 import 'package:transportia/api/user_stats.dart';
 import 'package:transportia/stores/current_user_store.dart';
 import 'package:transportia/util/mobile.dart';
-import 'package:transportia/widgets/pages/favourites_page.dart';
-import 'package:transportia/widgets/pages/not_implemented.dart';
 import 'package:transportia/widgets/pages/object/user_shell/tab.dart';
-import 'package:transportia/widgets/pages/search/model_bus_ownership.dart';
-import 'package:transportia/widgets/pages/search/model_buses.dart';
-import 'package:transportia/widgets/util/icon_with_text.dart';
-import 'package:transportia/widgets/lists/photo_list.dart';
 import 'package:transportia/widgets/profile_picture.dart';
 import 'package:transportia/widgets/util/sub_text.dart';
-import 'package:transportia/widgets/util/tab_bar.dart';
 
 class UserViewer extends StatefulWidget {
   final ApiUser user;

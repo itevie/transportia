@@ -13,7 +13,8 @@ import 'package:transportia/widgets/util/sub_text.dart';
 
 class PhotoViewerMobile extends StatefulWidget {
   final ApiPhoto photo;
-  final void Function({bool fetchPhoto}) reload;
+  final void Function({bool fetchPhoto, bool fetchComments, bool fetchRating})
+  reload;
   final VoidCallback changePhotoType;
   final bool isEditing;
   final void Function(bool) setEditing;
@@ -277,7 +278,7 @@ class _PhotoViewerMobileState extends State<PhotoViewerMobile> {
             CommentThread(
               threadId: widget.photo.commentThread!,
               comments: widget.comments,
-              onChange: () => widget.reload(),
+              onChange: () => widget.reload(fetchComments: true),
             ),
           ],
         ],

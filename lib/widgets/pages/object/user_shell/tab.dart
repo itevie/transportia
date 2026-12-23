@@ -24,6 +24,7 @@ Widget userTabs(
         child: PhotoSearchPage(
           filters: SearchFilters(author: user),
           isNested: true,
+          dontManageUrl: true,
         ),
       ),
       if (stats != null &&
@@ -37,6 +38,7 @@ Widget userTabs(
             isNested: true,
             isOwnerships: true,
             user: user,
+            dontManageUrl: true,
           ),
         ),
       if (stats != null &&

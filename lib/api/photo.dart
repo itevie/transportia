@@ -1,17 +1,50 @@
 import 'package:dio/dio.dart'
-    show Dio, FormData, MultipartFile, DioMediaType, BaseOptions;
+    show
+        BaseOptions,
+        Dio,
+        DioException,
+        DioMediaType,
+        FormData,
+        MultipartFile,
+        Response;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mime/mime.dart' show lookupMimeType;
 
 import 'package:transportia/api/api.dart';
 import 'package:transportia/api/bus_photo_details.dart';
+import 'package:transportia/api/comment.dart';
 import 'package:transportia/api/model_bus_photo_details.dart';
 import 'package:transportia/api/paginated_response.dart';
 import 'package:transportia/api/photo_rating_response.dart';
 import 'package:transportia/api/tram_photo_details.dart';
 import 'package:transportia/api/user.dart';
 import 'package:transportia/constants.dart';
+
+class AllPhotoDetailsResponse {
+  final ApiPhoto photo;
+  final ApiPhotoNavigation nav;
+  final ApiPhotoRatingResponse rating;
+  final List<ApiComment> comments;
+
+  AllPhotoDetailsResponse({
+    required this.photo,
+    required this.nav,
+    required this.rating,
+    required this.comments,
+  });
+
+  factory AllPhotoDetailsResponse.fromJson(Map<String, dynamic> json) {
+    return AllPhotoDetailsResponse(
+      photo: ApiPhoto.fromJson(json['photo']),
+      nav: ApiPhotoNavigation.fromJson(json['nav']),
+      rating: ApiPhotoRatingResponse.fromJson(json['rating']),
+      comments: (json['comments'] as List)
+          .map((e) => ApiComment.fromJson(e))
+          .toList(),
+    );
+  }
+}
 
 class ApiPhoto {
   final int id;
@@ -121,6 +154,12 @@ class ApiPhoto {
     return ApiPhoto.fromJson(data);
   }
 
+  static Future<AllPhotoDetailsResponse> fetchAllDetails(int id) async {
+    final data = await Api().get("/photos/$id/all-details");
+
+    return AllPhotoDetailsResponse.fromJson(data);
+  }
+
   static Future<ApiPhotoNavigation> fetchNavigation(
     int id,
     PhotoType photoType,
@@ -170,6 +209,7 @@ class ApiPhoto {
     PhotoType type, {
     void Function(String file, double progress, int current, int max)?
     onProgress,
+    void Function(XFile)? onConflict,
   }) async {
     final uploaded = <ApiPhoto>[];
 
@@ -199,17 +239,29 @@ class ApiPhoto {
         ),
       });
 
-      final response = await dio.post(
-        '/photos/upload?photo_type=${type.value}',
-        data: formData,
-        onSendProgress: (sent, total) {
-          if (total > 0) {
-            final progress = (sent / total * 100).clamp(0.0, 100.0).toDouble();
+      Response response;
+      try {
+        response = await dio.post(
+          '/photos/upload?photo_type=${type.value}',
+          data: formData,
+          onSendProgress: (sent, total) {
+            if (total > 0) {
+              final progress = (sent / total * 100)
+                  .clamp(0.0, 100.0)
+                  .toDouble();
 
-            onProgress?.call(file.name, progress, part.$1, files.length);
-          }
-        },
-      );
+              onProgress?.call(file.name, progress, part.$1, files.length);
+            }
+          },
+        );
+      } on DioException catch (e) {
+        if (e.response?.statusCode == 409) {
+          onConflict?.call(file);
+          continue;
+        } else {
+          rethrow;
+        }
+      }
 
       // The upload has completed successfully.
       onProgress?.call(file.name, 100, part.$1, files.length);

@@ -8,6 +8,7 @@ import 'package:transportia/util/mobile.dart';
 import 'package:transportia/widgets/inputs/search_filtering/main_obj.dart';
 import 'package:transportia/widgets/object/image_card.dart';
 import 'package:transportia/widgets/pages/search/photo_search_page.dart';
+import 'package:transportia/widgets/prompts/error.dart';
 import 'package:transportia/widgets/prompts/general_confirm.dart';
 import 'package:transportia/widgets/prompts/photo_type.dart';
 import 'package:transportia/widgets/prompts/progress.dart';
@@ -48,16 +49,24 @@ class _UploadPageState extends State<UploadPage> {
 
     if (images.isEmpty) return;
 
+    List<XFile> conflicts = [];
+
     try {
       await showLoadingPrompt(
+        // ignore: use_build_context_synchronously
         context,
-        (onProgress) =>
-            ApiPhoto.upload(images, photoType, onProgress: onProgress),
+        (onProgress) => ApiPhoto.upload(
+          images,
+          photoType,
+          onProgress: onProgress,
+          onConflict: (conflict) => conflicts.add(conflict),
+        ),
         title: const Text("Uploading photos"),
         message: const Text("Please wait while your photos upload…"),
       );
     } catch (e) {
       final confirm = await showConfirmModal(
+        // ignore: use_build_context_synchronously
         context,
         title: "An error occurred",
         child: Text(
@@ -69,6 +78,14 @@ class _UploadPageState extends State<UploadPage> {
         upload(prefilImages: images, prefillPhotoType: photoType);
       }
     } finally {
+      if (conflicts.isNotEmpty) {
+        showErrorPrompt(
+          // ignore: use_build_context_synchronously
+          context,
+          "Some of the photos you uploaded are identical to previous ones (${conflicts.length}), so they were not uploaded",
+        );
+      }
+
       setState(() {
         refreshKey++;
       });

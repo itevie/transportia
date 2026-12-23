@@ -27,7 +27,7 @@ Future<ApiModelBusOwnership?> showModelBusOwnershipSearchPrompt({
         search: q,
         userId: user.id,
       );
-      return results;
+      return results.items;
     },
     preSearch: true,
     widgetBuilder: (type) => Text(type.displayNameLong),

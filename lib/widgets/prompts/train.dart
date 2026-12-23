@@ -8,7 +8,7 @@ Future<ApiTrain?> showTrainSearchPrompt({required BuildContext context}) async {
     context: context,
     search: (q) async {
       var results = await ApiTrain.search(search: q);
-      return results;
+      return results.items;
     },
     widgetBuilder: (type) => Text(type.displayName),
   );

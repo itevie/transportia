@@ -1,5 +1,6 @@
 import 'package:transportia/api/api.dart';
 import 'package:transportia/api/model_bus.dart';
+import 'package:transportia/api/paginated_response.dart';
 import 'package:transportia/api/photo.dart';
 import 'package:transportia/constants.dart';
 
@@ -71,7 +72,7 @@ class ApiModelBusOwnership {
     );
   }
 
-  static Future<List<ApiModelBusOwnership>> search({
+  static Future<ApiPaginationResponse<ApiModelBusOwnership>> search({
     required int userId,
     int? modelBusId,
     int? certificateNumber,
@@ -134,9 +135,10 @@ class ApiModelBusOwnership {
 
     final data = await Api().get("/users/$userId/model-bus-ownerships$query");
 
-    return (data as List)
-        .map((json) => ApiModelBusOwnership.fromJson(json))
-        .toList();
+    return ApiPaginationResponse<ApiModelBusOwnership>.fromJson(
+      data,
+      ApiModelBusOwnership.fromJson,
+    );
   }
 
   static Future<ApiModelBusOwnership?> get(int id, int userId) async {

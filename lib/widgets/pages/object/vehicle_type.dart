@@ -53,7 +53,7 @@ class _VehicleTypePageState extends State<VehicleTypePage> {
 
     setState(() {
       // photos = loadedPhotos;
-      potentialModels = matches;
+      potentialModels = matches.items;
     });
   }
 

@@ -1,12 +1,8 @@
-import 'package:dawn_ui_flutter/util.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:transportia/api/api.dart';
 import 'package:transportia/api/user.dart';
 import 'package:transportia/stores/current_user_store.dart';
-import 'package:transportia/util/prefs.dart';
 import 'package:transportia/widgets/inputs/card_input.dart';
-import 'package:transportia/widgets/util/sub_text.dart';
 
 class PrivacySettingsPage extends StatefulWidget {
   final ApiUser user;

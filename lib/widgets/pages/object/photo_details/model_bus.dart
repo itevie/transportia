@@ -32,7 +32,7 @@ class ModelBusPhotoDetailsBit extends StatefulWidget {
 class ModelBusPhotoDetailsBitState extends State<ModelBusPhotoDetailsBit> {
   late ApiPhoto photo;
 
-  bool overwriteMatched = false;
+  bool overwriteMatched = true;
 
   ApiModelBus? modelBus;
   ApiModelBusOwnership? ownership;

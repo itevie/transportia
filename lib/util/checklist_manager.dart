@@ -196,7 +196,7 @@ Future<void> checklistAddTramOperator(
     const Text("Add Vehicles?"),
     Text(
       "Are you sure you want to add "
-      "${vehicles.length} vehicles from "
+      "${vehicles.totalCount} vehicles from "
       "${operator.name} "
       "to the ${checklist.title} checklist?",
     ),
@@ -209,7 +209,7 @@ Future<void> checklistAddTramOperator(
   showSuccessToast(
     // ignore: use_build_context_synchronously
     context,
-    "Added ${vehicles.length} trams!",
+    "Added ${vehicles.totalCount} trams!",
   );
 
   reload?.call();

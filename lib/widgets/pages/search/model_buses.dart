@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:http/http.dart';
 import 'package:provider/provider.dart';
 import 'package:transportia/api/bt_livery.dart';
 import 'package:transportia/api/bt_vehicle_type.dart';
@@ -9,6 +8,7 @@ import 'package:transportia/api/model_bus_ownership.dart';
 import 'package:transportia/api/tx_operator.dart';
 import 'package:transportia/api/user.dart';
 import 'package:transportia/stores/current_user_store.dart';
+import 'package:transportia/widgets/inputs/search_filtering/filter_type.dart';
 import 'package:transportia/widgets/lists/model_bus_list.dart';
 import 'package:transportia/widgets/util/fully_search_page.dart';
 
@@ -16,11 +16,14 @@ class ModelBusSearchPage extends StatefulWidget {
   final ApiUser? user;
   final bool isNested;
   final bool isOwnerships;
+  final bool dontManageUrl;
+
   const ModelBusSearchPage({
     super.key,
     required this.isOwnerships,
     this.user,
     this.isNested = false,
+    this.dontManageUrl = false,
   });
 
   @override
@@ -40,45 +43,6 @@ class _ModelBusSearchPageState extends State<ModelBusSearchPage> {
   String? manufacturer;
   late TextEditingController scale;
 
-  // @override
-  // void initState() {
-  //   super.initState();
-
-  //   scale = TextEditingController();
-
-  //   load();
-  // }
-
-  // void load() async {
-  //   if (widget.isOwnerships) {
-  //     loadModelOwnerships();
-  //   } else {
-  //     loadModels();
-  //   }
-  // }
-
-  // void loadModels() async {
-  //   final loadedModels = await ApiModelBus.search(
-  //     search: query,
-  //     operatorLink: operator?.code,
-  //     vehicleTypeLink: vehicleType?.id,
-  //     liveryLink: livery?.id,
-  //     manufacturer: manufacturer,
-  //   );
-
-  //   setState(() {
-  //     models = loadedModels;
-  //   });
-  // }
-
-  // void loadModelOwnerships() async {
-  //   final loadedModels = await ApiModelBusOwnership.search(search: query);
-
-  //   setState(() {
-  //     modelOwnerships = loadedModels;
-  //   });
-  // }
-
   void addPostLoad() async {}
 
   @override
@@ -93,36 +57,49 @@ class _ModelBusSearchPageState extends State<ModelBusSearchPage> {
       searchHint: widget.isOwnerships
           ? "Search your model buses..."
           : "Search model buses...",
-      filters: [],
+      filters: [
+        SearchFilter.vehicleType,
+        SearchFilter.livery,
+        SearchFilter.operator,
+      ],
       isNested: widget.isNested,
-      query: (filters) async {
+      queryPaginated: (filters) async {
         final models = await ApiModelBus.search(
           search: filters.query == null || filters.query!.isEmpty
               ? null
               : filters.query,
+          vehicleTypeLink: filters.vehicleType?.id,
+          liveryLink: filters.livery?.id,
+          operatorLink: filters.operator?.id,
           offset: filters.offset,
         );
 
         final ownerships = await ApiModelBusOwnership.search(
           search: query,
+          offset: filters.offset,
           userId: user.id,
         );
 
         if (widget.isOwnerships) {
-          return ownerships
-              .map(
-                (x) => ModelBusWithOwnership(model: x.modelBus, ownership: x),
-              )
-              .toList();
+          return ownerships.copyWith(
+            items: ownerships.items
+                .map(
+                  (x) => ModelBusWithOwnership(model: x.modelBus, ownership: x),
+                )
+                .toList(),
+          );
         } else {
-          return models.map((x) {
-            return ModelBusWithOwnership(model: x, ownership: null);
-          }).toList();
+          return models.copyWith(
+            items: models.items.map((x) {
+              return ModelBusWithOwnership(model: x, ownership: null);
+            }).toList(),
+          );
         }
       },
       createCallback: () {
         context.go("/model-buses/create");
       },
+      dontManageUrl: widget.dontManageUrl,
       results: (results) => Expanded(
         child: SingleChildScrollView(child: ModelBusList(modelBuses: results)),
       ),

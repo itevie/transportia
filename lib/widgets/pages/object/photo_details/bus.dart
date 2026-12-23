@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:transportia/api/bt_livery.dart';
 import 'package:transportia/api/bt_vehicle.dart';
@@ -16,6 +17,7 @@ import 'package:transportia/util/util.dart';
 import 'package:transportia/widgets/inputs/search_field.dart';
 import 'package:transportia/widgets/livery/livery.dart';
 import 'package:transportia/widgets/util/detail_chip.dart';
+import 'package:transportia/widgets/util/shortcut_tooltip.dart';
 
 class BusPhotoDetailsBit extends StatefulWidget {
   final ApiPhoto photo;
@@ -43,22 +45,83 @@ class BusPhotoDetailsBitState extends State<BusPhotoDetailsBit> {
   ApiBtVehicle? vehicle;
   ApiTxLine? line;
   ApiTxOperator? operator;
-  bool overwriteMatched = false;
+  bool overwriteMatched = true;
+
+  KeyEventResult handleKey(KeyEvent ev) {
+    switch (ev.logicalKey) {
+      case LogicalKeyboardKey.keyV:
+        getVehicle();
+        return KeyEventResult.handled;
+
+      case LogicalKeyboardKey.keyT:
+        getVehicleType();
+        return KeyEventResult.handled;
+
+      case LogicalKeyboardKey.keyR:
+        getRoute();
+        return KeyEventResult.handled;
+
+      case LogicalKeyboardKey.keyL:
+        getLivery();
+        return KeyEventResult.handled;
+
+      // case LogicalKeyboardKey.keyO:
+      //   setState(() {
+      //     overwriteMatched = !overwriteMatched;
+      //   });
+      //   return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  void getVehicle() async {
+    final value = await showvehicleSearchPrompt(context: context);
+    if (value == null) return;
+    setState(() {
+      vehicle = value;
+    });
+  }
+
+  void getVehicleType() async {
+    final value = await showVehicleTypeSearchPrompt(context: context);
+    if (value == null) return;
+    setState(() {
+      vt = value;
+    });
+  }
+
+  void getRoute() async {
+    final value = await showLinePrompt(context: context);
+    if (value == null) return;
+    setState(() {
+      line = value;
+    });
+  }
+
+  void getLivery() async {
+    final value = await showLiverySearchPrompt(context: context);
+    if (value == null) return;
+    setState(() {
+      livery = value;
+    });
+  }
 
   @override
   void initState() {
     super.initState();
 
     photo = widget.photo;
-
     reg = TextEditingController();
     fleet = TextEditingController();
+    loadFields();
+  }
 
+  void loadFields() {
     reg.text = photo.bus?.reg ?? "";
     fleet.text = photo.bus?.fleet ?? "";
     vt = photo.bus?.vehicleType;
     livery = photo.bus?.livery;
-    overwriteMatched = photo.bus?.overrideMatch ?? false;
+    // overwriteMatched = photo.bus?.overrideMatch ?? false;
     line = photo.bus?.route;
     operator = photo.bus?.operator;
     vehicle = photo.bus?.matchedVehicle;
@@ -74,12 +137,14 @@ class BusPhotoDetailsBitState extends State<BusPhotoDetailsBit> {
       vehicleTypeId: vt?.id,
       operatorId: operator?.id,
       routeId: line?.txId,
+      fillInVehicle: vehicle,
     );
 
     final loaded = await ApiPhoto.fetch(photo.id);
 
     setState(() {
       photo = loaded;
+      loadFields();
     });
 
     widget.cancelEdit();
@@ -102,40 +167,55 @@ class BusPhotoDetailsBitState extends State<BusPhotoDetailsBit> {
             decoration: InputDecoration(hintText: "Reg"),
           ),
           const SizedBox(height: 4),
-          InputSelectionField(
-            label: "Vehicle",
-            value: vehicle,
-            onSearch: showvehicleSearchPrompt,
-            displayValue: (v) => v.displayName,
-            onChanged: (v) {
-              setState(() {
-                vehicle = v;
-              });
-            },
+          shortcutTooltip(
+            context,
+            message: "Edit Vehicle",
+            shortcut: "v",
+            child: InputSelectionField(
+              label: "Vehicle",
+              value: vehicle,
+              onSearch: showvehicleSearchPrompt,
+              displayValue: (v) => v.displayName,
+              onChanged: (v) {
+                setState(() {
+                  vehicle = v;
+                });
+              },
+            ),
           ),
           const SizedBox(height: 4),
-          InputSelectionField(
-            label: "Livery",
-            value: livery,
-            onSearch: showLiverySearchPrompt,
-            displayValue: (v) => v.name,
-            onChanged: (v) {
-              setState(() {
-                livery = v;
-              });
-            },
+          shortcutTooltip(
+            context,
+            message: "Edit Livery",
+            shortcut: "l",
+            child: InputSelectionField(
+              label: "Livery",
+              value: livery,
+              onSearch: showLiverySearchPrompt,
+              displayValue: (v) => v.name,
+              onChanged: (v) {
+                setState(() {
+                  livery = v;
+                });
+              },
+            ),
           ),
           const SizedBox(height: 4),
-          InputSelectionField(
-            label: "Vehicle Type",
-            value: vt,
-            onSearch: showVehicleTypeSearchPrompt,
-            displayValue: (v) => v.name,
-            onChanged: (v) {
-              setState(() {
-                vt = v;
-              });
-            },
+          shortcutTooltip(
+            context,
+            message: "Edit Vehicle Type",
+            shortcut: "t",
+            child: InputSelectionField(
+              label: "Vehicle Type",
+              value: vt,
+              onSearch: showVehicleTypeSearchPrompt,
+              displayValue: (v) => v.name,
+              onChanged: (v) {
+                setState(() {
+                  vt = v;
+                });
+              },
+            ),
           ),
           const SizedBox(height: 4),
           InputSelectionField(
@@ -150,38 +230,48 @@ class BusPhotoDetailsBitState extends State<BusPhotoDetailsBit> {
             },
           ),
           const SizedBox(height: 4),
-          InputSelectionField(
-            label: "Line",
-            value: line,
-            onSearch: showLinePrompt,
-            displayValue: (v) => v.displayName,
-            onChanged: (v) {
-              setState(() {
-                line = v;
-              });
-            },
+          shortcutTooltip(
+            context,
+            message: "Edit Route",
+            shortcut: "r",
+            child: InputSelectionField(
+              label: "Line",
+              value: line,
+              onSearch: showLinePrompt,
+              displayValue: (v) => v.displayName,
+              onChanged: (v) {
+                setState(() {
+                  line = v;
+                });
+              },
+            ),
           ),
           const SizedBox(height: 4),
-          Row(
-            children: [
-              Checkbox(
-                value: overwriteMatched,
-                onChanged: (v) {
-                  if (v == null) return;
-                  setState(() {
-                    overwriteMatched = v;
-                  });
-                },
-              ),
-              Text("Overwrite Vehicle"),
-              Spacer(),
-              Tooltip(
-                message:
-                    "If selected, your own details will take precedence over the matched vehicle.\nE.g. if this is selected and you have a matched vehicle, the reg you type here will be used instead.\nUse this if a vehicle has changed after you uploaded your photo.",
-                child: const Icon(Icons.help),
-              ),
-            ],
-          ),
+          // Row(
+          //   children: [
+          //     shortcutTooltip(
+          //       context,
+          //       message: "Change",
+          //       shortcut: "o",
+          //       child: Checkbox(
+          //         value: overwriteMatched,
+          //         onChanged: (v) {
+          //           if (v == null) return;
+          //           setState(() {
+          //             overwriteMatched = v;
+          //           });
+          //         },
+          //       ),
+          //     ),
+          //     Text("Overwrite Vehicle"),
+          //     Spacer(),
+          //     Tooltip(
+          //       message:
+          //           "If selected, your own details will take precedence over the matched vehicle.\nE.g. if this is selected and you have a matched vehicle, the reg you type here will be used instead.\nUse this if a vehicle has changed after you uploaded your photo.",
+          //       child: const Icon(Icons.help),
+          //     ),
+          //   ],
+          // ),
         ],
       );
     }

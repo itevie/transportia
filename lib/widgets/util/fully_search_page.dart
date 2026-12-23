@@ -27,6 +27,7 @@ class FullySearchPage<T> extends StatefulWidget {
   final OrderByType? orderByType;
   final Widget Function(SearchFilters filters, VoidCallback reload)?
   rightWidget;
+  final bool dontManageUrl;
 
   const FullySearchPage({
     super.key,
@@ -43,6 +44,7 @@ class FullySearchPage<T> extends StatefulWidget {
     this.queryPaginated,
     this.rightWidget,
     this.prefilFilters,
+    this.dontManageUrl = false,
   });
 
   @override
@@ -75,7 +77,9 @@ class _FullySearchPageState<T> extends State<FullySearchPage<T>> {
     List<T>? results;
     int? count;
 
-    replaceQuery(context, filters.toQueryString());
+    if (!widget.dontManageUrl) {
+      replaceQuery(context, filters.toQueryString());
+    }
 
     if (widget.queryPaginated != null) {
       final result = await handleAsync(

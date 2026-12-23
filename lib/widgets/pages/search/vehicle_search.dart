@@ -8,10 +8,16 @@ import 'package:transportia/widgets/util/fully_search_page.dart';
 
 class VehicleSearchPage extends StatelessWidget {
   final SearchFilters? filters;
+  final bool dontManageUrl;
 
   final bool isNested;
 
-  const VehicleSearchPage({super.key, this.filters, this.isNested = false});
+  const VehicleSearchPage({
+    super.key,
+    this.filters,
+    this.isNested = false,
+    this.dontManageUrl = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +62,7 @@ class VehicleSearchPage extends StatelessWidget {
       },
       isNested: isNested,
       nestedExternalLink: (query) => "/vehicles?$query",
+      dontManageUrl: dontManageUrl,
       results: (results) => Expanded(
         child: SingleChildScrollView(child: VehicleList(vehicles: results)),
       ),

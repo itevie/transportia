@@ -212,6 +212,7 @@ final transportiaRouter = GoRouter(
         GoRoute(
           path: '/operator/:id',
           builder: (context, state) => FutureRoute(
+            key: ValueKey(state.pathParameters['id']),
             details: () async {
               debugPrint("Test");
               //TODO: Fix this optional

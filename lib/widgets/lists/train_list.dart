@@ -21,8 +21,8 @@ class TrainList extends StatelessWidget {
           physics: const NeverScrollableScrollPhysics(),
           gridDelegate: responsiveGridDelegate(
             context,
-            minCardWidth: 250,
-            minCardHeight: 300,
+            minCardWidth: 275,
+            minCardHeight: 330,
           ),
           itemCount: vehicles.length,
           itemBuilder: (context, index) {

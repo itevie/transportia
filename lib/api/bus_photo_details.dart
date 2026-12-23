@@ -154,38 +154,22 @@ class ApiBusPhotoDetails {
     int? vehicleTypeId,
     String? operatorId,
     String? routeId,
+    ApiBtVehicle? fillInVehicle,
   }) async {
     final body = <String, dynamic>{};
 
-    // if (matchedVehicleId != null) {
     body["matched_vehicle_id"] = matchedVehicleId;
-    // }
 
     if (overrideMatch != null) {
       body["override_match"] = overrideMatch;
     }
 
-    // if (reg != null) {
     body["reg"] = reg;
-    // }
-
-    // if (fleet != null) {
     body["fleet"] = fleet;
-    // }
-
     body["operator_id"] = operatorId;
-
-    // if (liveryId != null) {
     body["livery_id"] = liveryId;
-    // }
-
-    // if (vehicleTypeId != null) {
     body["vehicle_type_id"] = vehicleTypeId;
-    // }
-
-    // if (routeId != null) {
     body["route_id"] = routeId;
-    // }
 
     await Api().patch("/photos/$photoId/bus-details", body);
   }

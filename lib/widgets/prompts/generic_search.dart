@@ -1,6 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:transportia/util/mobile.dart';
+import 'package:transportia/widgets/util/shortcut_tooltip.dart';
+import 'package:transportia/widgets/util/sub_text.dart';
 
 Future<T?> showSearchPrompt<T>({
   required BuildContext context,
@@ -10,6 +14,7 @@ Future<T?> showSearchPrompt<T>({
   String hintText = "Search...",
   bool showSearch = true,
   bool preSearch = false,
+  VoidCallback? addNew,
 }) async {
   return showDialog<T>(
     context: context,
@@ -21,6 +26,7 @@ Future<T?> showSearchPrompt<T>({
         hintText: hintText,
         showSearch: showSearch,
         preSearch: preSearch,
+        addNew: addNew,
       );
     },
   );
@@ -33,6 +39,7 @@ class _SearchPrompt<T> extends StatefulWidget {
   final String hintText;
   final bool showSearch;
   final bool preSearch;
+  final VoidCallback? addNew;
 
   const _SearchPrompt({
     required this.search,
@@ -41,6 +48,7 @@ class _SearchPrompt<T> extends StatefulWidget {
     required this.hintText,
     required this.showSearch,
     required this.preSearch,
+    this.addNew,
   });
 
   @override
@@ -132,7 +140,20 @@ class _SearchPromptState<T> extends State<_SearchPrompt<T>> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(widget.title),
+      title: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(widget.title),
+          if (widget.addNew != null)
+            IconButton(
+              onPressed: () {
+                widget.addNew!();
+              },
+              icon: const Icon(Icons.add),
+              tooltip: 'Create New',
+            ),
+        ],
+      ),
       content: SizedBox(
         width: 500,
         height: 400,
@@ -143,6 +164,13 @@ class _SearchPromptState<T> extends State<_SearchPrompt<T>> {
                 controller: controller,
                 autofocus: true,
                 onChanged: _onSearchChanged,
+                onSubmitted: (_) {
+                  if (HardwareKeyboard.instance.isShiftPressed &&
+                      results.length == 1 &&
+                      !loading) {
+                    Navigator.pop(context, results.first);
+                  }
+                },
                 decoration: InputDecoration(
                   hintText: widget.hintText,
                   prefixIcon: const Icon(Icons.search),
@@ -170,6 +198,14 @@ class _SearchPromptState<T> extends State<_SearchPrompt<T>> {
                       },
                     ),
             ),
+            if (!isMobile(context) && results.length == 1)
+              Row(
+                children: [
+                  shortcutText(context, shortcut: "shift + enter"),
+                  const SizedBox(width: 4),
+                  SubText("to select only result"),
+                ],
+              ),
           ],
         ),
       ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:transportia/api/photo.dart';
 import 'package:transportia/api/train.dart';
 import 'package:transportia/api/train_livery.dart';
@@ -9,6 +10,7 @@ import 'package:transportia/widgets/prompts/train_operator.dart';
 import 'package:transportia/widgets/prompts/train_class.dart';
 import 'package:transportia/widgets/inputs/search_field.dart';
 import 'package:transportia/widgets/util/detail_chip.dart';
+import 'package:transportia/widgets/util/shortcut_tooltip.dart';
 
 class TrainPhotoDetailsBit extends StatefulWidget {
   final ApiPhoto photo;
@@ -36,7 +38,7 @@ class TrainPhotoDetailsBitState extends State<TrainPhotoDetailsBit> {
   ApiTrainOperator? operator;
   ApiTrain? vehicle;
 
-  bool overwriteMatched = false;
+  bool overwriteMatched = true;
 
   @override
   void initState() {
@@ -51,7 +53,7 @@ class TrainPhotoDetailsBitState extends State<TrainPhotoDetailsBit> {
     livery = photo.train?.livery;
     operator = photo.train?.operator;
     vehicle = photo.train?.matchedVehicle;
-    overwriteMatched = photo.train?.overrideMatch ?? false;
+    // overwriteMatched = photo.train?.overrideMatch ?? false;
   }
 
   void save() async {
@@ -70,6 +72,41 @@ class TrainPhotoDetailsBitState extends State<TrainPhotoDetailsBit> {
     });
 
     widget.cancelEdit();
+  }
+
+  KeyEventResult handleKey(KeyEvent ev) {
+    switch (ev.logicalKey) {
+      case LogicalKeyboardKey.keyV:
+        getTrain();
+        return KeyEventResult.handled;
+
+      case LogicalKeyboardKey.keyT:
+        getTrainClass();
+        return KeyEventResult.handled;
+
+      case LogicalKeyboardKey.keyO:
+        setState(() {
+          overwriteMatched = !overwriteMatched;
+        });
+        return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  void getTrain() async {
+    final value = await showTrainSearchPrompt(context: context);
+    if (value == null) return;
+    setState(() {
+      vehicle = value;
+    });
+  }
+
+  void getTrainClass() async {
+    final value = await showTrainClassSearchPrompt(context: context);
+    if (value == null) return;
+    setState(() {
+      vt = value;
+    });
   }
 
   @override
@@ -96,16 +133,21 @@ class TrainPhotoDetailsBitState extends State<TrainPhotoDetailsBit> {
           //   },
           // ),
           // const SizedBox(height: 4),
-          InputSelectionField(
-            label: "Class",
-            value: vt,
-            onSearch: showTrainClassSearchPrompt,
-            displayValue: (v) => v.name,
-            onChanged: (v) {
-              setState(() {
-                vt = v;
-              });
-            },
+          shortcutTooltip(
+            context,
+            message: "Edit Class",
+            shortcut: "t",
+            child: InputSelectionField(
+              label: "Class",
+              value: vt,
+              onSearch: showTrainClassSearchPrompt,
+              displayValue: (v) => v.name,
+              onChanged: (v) {
+                setState(() {
+                  vt = v;
+                });
+              },
+            ),
           ),
           const SizedBox(height: 4),
           InputSelectionField(
@@ -120,38 +162,48 @@ class TrainPhotoDetailsBitState extends State<TrainPhotoDetailsBit> {
             },
           ),
           const SizedBox(height: 4),
-          InputSelectionField(
-            label: "Vehicle",
-            value: vehicle,
-            onSearch: showTrainSearchPrompt,
-            displayValue: (v) => v.displayName,
-            onChanged: (v) {
-              setState(() {
-                vehicle = v;
-              });
-            },
+          shortcutTooltip(
+            context,
+            message: "Edit Train",
+            shortcut: "v",
+            child: InputSelectionField(
+              label: "Vehicle",
+              value: vehicle,
+              onSearch: showTrainSearchPrompt,
+              displayValue: (v) => v.displayName,
+              onChanged: (v) {
+                setState(() {
+                  vehicle = v;
+                });
+              },
+            ),
           ),
           const SizedBox(height: 4),
-          Row(
-            children: [
-              Checkbox(
-                value: overwriteMatched,
-                onChanged: (v) {
-                  if (v == null) return;
-                  setState(() {
-                    overwriteMatched = v;
-                  });
-                },
-              ),
-              Text("Overwrite Vehicle"),
-              Spacer(),
-              Tooltip(
-                message:
-                    "If selected, your own details will take precedence over the matched vehicle.\nE.g. if this is selected and you have a matched vehicle, the fleet you type here will be used instead.\nUse this if a vehicle has changed after you uploaded your photo.",
-                child: const Icon(Icons.help),
-              ),
-            ],
-          ),
+          // Row(
+          //   children: [
+          //     shortcutTooltip(
+          //       context,
+          //       message: "Change",
+          //       shortcut: "o",
+          //       child: Checkbox(
+          //         value: overwriteMatched,
+          //         onChanged: (v) {
+          //           if (v == null) return;
+          //           setState(() {
+          //             overwriteMatched = v;
+          //           });
+          //         },
+          //       ),
+          //     ),
+          //     Text("Overwrite Vehicle"),
+          //     Spacer(),
+          //     Tooltip(
+          //       message:
+          //           "If selected, your own details will take precedence over the matched vehicle.\nE.g. if this is selected and you have a matched vehicle, the fleet you type here will be used instead.\nUse this if a vehicle has changed after you uploaded your photo.",
+          //       child: const Icon(Icons.help),
+          //     ),
+          //   ],
+          // ),
         ],
       );
     }

@@ -99,15 +99,17 @@ class _TramCardState extends State<TramCard> {
                   Row(
                     children: [
                       if (widget.vehicle.operator != null)
-                        InkWell(
-                          onTap: widget.dummy
-                              ? null
-                              : () {
-                                  context.push(
-                                    "/tram-operator/${widget.vehicle.operator!.id}",
-                                  );
-                                },
-                          child: SubText(widget.vehicle.operator!.name),
+                        Flexible(
+                          child: InkWell(
+                            onTap: widget.dummy
+                                ? null
+                                : () {
+                                    context.push(
+                                      "/tram-operator/${widget.vehicle.operator!.id}",
+                                    );
+                                  },
+                            child: Text(widget.vehicle.operator!.name),
+                          ),
                         ),
 
                       if (widget.vehicle.garage != null) ...[

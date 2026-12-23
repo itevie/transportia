@@ -1,26 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:transportia/api/bt_livery.dart';
-import 'package:transportia/api/bt_vehicle.dart';
 import 'package:transportia/api/bt_vehicle_type.dart';
-import 'package:transportia/api/bus_photo_details.dart';
 import 'package:transportia/api/comment.dart';
-import 'package:transportia/api/photo.dart';
 import 'package:transportia/api/tx_line.dart';
 import 'package:transportia/api/tx_operator.dart';
 import 'package:transportia/widgets/inputs/search_filtering/main_obj.dart';
 import 'package:transportia/widgets/lists/operator_liveries.dart';
 import 'package:transportia/widgets/lists/operator_vehicle_tyes.dart';
-import 'package:transportia/widgets/lists/photo_list.dart';
 import 'package:transportia/widgets/object/small/service.dart';
 import 'package:transportia/widgets/pages/search/bus_photo_search_page.dart';
 import 'package:transportia/widgets/pages/search/vehicle_search.dart';
-import 'package:transportia/widgets/util/sub_text.dart';
+import 'package:transportia/widgets/util/drop_down.dart';
 import 'package:transportia/widgets/util/tab_bar.dart';
 import 'package:transportia/widgets/comment_thread.dart';
-import 'package:transportia/widgets/service_number.dart';
-
-import '../../livery/livery.dart';
 
 class OperatorPage extends StatefulWidget {
   final ApiTxOperator operator;
@@ -35,6 +28,7 @@ class _OperatorPageState extends State<OperatorPage> {
   List<ApiBtVehicleType> vehicleTypes = [];
   List<ApiBtLivery> liveries = [];
   List<ApiComment> comments = [];
+  List<ApiTxOperator> operatorGroups = [];
 
   @override
   void initState() {
@@ -49,10 +43,13 @@ class _OperatorPageState extends State<OperatorPage> {
       pageLength: 1000,
     );
 
+    final operatorGroups = await ApiTxOperator.getGroups(widget.operator.id);
+
     if (!mounted) return;
 
     setState(() {
       lines = loadedLines.items;
+      this.operatorGroups = operatorGroups;
     });
   }
 
@@ -70,9 +67,31 @@ class _OperatorPageState extends State<OperatorPage> {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Text(
-          "${widget.operator.shortName} (${widget.operator.id})",
-          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+        Row(
+          children: [
+            Text(
+              "${widget.operator.shortName} (${widget.operator.id})",
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            ),
+            const Spacer(),
+            if (operatorGroups.isNotEmpty)
+              TDropDownMenu(
+                options: [
+                  ...operatorGroups.map(
+                    (x) => TDropDownItem(
+                      label: x.shortName,
+                      callback: () {
+                        context.go("/operator/${x.id}");
+                      },
+                    ),
+                  ),
+                ],
+                child: IconButton(
+                  onPressed: () {},
+                  icon: const Icon(Icons.group),
+                ),
+              ),
+          ],
         ),
 
         Expanded(

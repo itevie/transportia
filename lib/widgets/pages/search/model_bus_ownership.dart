@@ -27,7 +27,7 @@ class _ModelBusOwnershipSearchPageState
     final loadedTrams = await ApiModelBus.search(search: query);
 
     setState(() {
-      models = loadedTrams;
+      models = loadedTrams.items;
     });
   }
 

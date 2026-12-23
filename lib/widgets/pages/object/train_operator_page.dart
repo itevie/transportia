@@ -53,7 +53,7 @@ class _TramOperatorPageState extends State<TramOperatorPage> {
     List<int> liveryIds = [];
     List<ApiTrainLivery> liveries = [];
 
-    for (var v in loadedVehicles) {
+    for (var v in loadedVehicles.items) {
       final t = v.classObj?.name ?? "Unknown Type";
       if (mapped[t] == null) mapped[t] = [];
       mapped[t]!.add(v);
@@ -66,7 +66,7 @@ class _TramOperatorPageState extends State<TramOperatorPage> {
 
     setState(() {
       // lines = loadedLines;
-      vehicles = loadedVehicles;
+      vehicles = loadedVehicles.items;
       vehiclesMapped = mapped;
       this.liveries = liveries;
       this.photos = photos.items;

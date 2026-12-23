@@ -45,30 +45,61 @@ class _BusPhotoViewerState extends State<BusPhotoViewer> {
 
     photo = widget.photo;
 
-    load(fetchPhoto: true);
+    // load(fetchPhoto: true);
+    loadInit();
   }
 
-  void load({bool fetchPhoto = false}) async {
+  void loadInit() async {
+    final loaded = await ApiPhoto.fetchAllDetails(photo.id);
+
+    setState(() {
+      comments = loaded.comments;
+      photoRating = loaded.rating;
+      photo = loaded.photo;
+      navigation = loaded.nav;
+    });
+  }
+
+  void load({
+    bool fetchPhoto = false,
+    bool fetchComments = false,
+    bool fetchRating = false,
+  }) async {
+    if (fetchRating) {
+      await loadRating();
+    }
+
+    if (fetchPhoto) {
+      await loadPhoto();
+    }
+
+    if (fetchComments) {
+      await loadComments();
+    }
+  }
+
+  Future<void> loadComments() async {
+    final comments = photo.commentThread == null
+        ? null
+        : await ApiComment.fetchByThread(photo.commentThread!);
+
+    setState(() {
+      if (comments != null) this.comments = comments;
+    });
+  }
+
+  Future<void> loadRating() async {
     ApiPhotoRatingResponse? rating;
     if (context.read<CurrentUserStore>().loggedIn) {
       rating = await photo.getRating();
     }
 
-    final comments = photo.commentThread == null
-        ? null
-        : await ApiComment.fetchByThread(photo.commentThread!);
-
-    if (fetchPhoto) {
-      loadPhoto();
-    }
-
     setState(() {
       if (rating != null) photoRating = rating;
-      if (comments != null) this.comments = comments;
     });
   }
 
-  void loadPhoto() async {
+  Future<void> loadPhoto() async {
     final photo = await ApiPhoto.fetch(this.photo.id);
     final navigation = await ApiPhoto.fetchNavigation(
       photo.id,
@@ -143,7 +174,7 @@ class _BusPhotoViewerState extends State<BusPhotoViewer> {
       this.photo = photo;
     });
 
-    load(fetchPhoto: true);
+    loadInit();
   }
 
   @override

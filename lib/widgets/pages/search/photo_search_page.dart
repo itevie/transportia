@@ -12,10 +12,16 @@ import 'package:transportia/widgets/util/fully_search_page.dart';
 
 class PhotoSearchPage extends StatefulWidget {
   final SearchFilters? filters;
+  final bool dontManageUrl;
 
   final bool isNested;
 
-  const PhotoSearchPage({super.key, this.isNested = false, this.filters});
+  const PhotoSearchPage({
+    super.key,
+    this.isNested = false,
+    this.filters,
+    this.dontManageUrl = false,
+  });
 
   @override
   State<PhotoSearchPage> createState() => _PhotoSearchPageState();
@@ -97,6 +103,7 @@ class _PhotoSearchPageState extends State<PhotoSearchPage> {
           },
         );
       },
+      dontManageUrl: widget.dontManageUrl,
       results: (results) => Expanded(
         child: SingleChildScrollView(child: PhotoList(photos: results)),
       ),

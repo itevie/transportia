@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:transportia/stores/current_user_store.dart';
 import 'package:transportia/util/mobile.dart';
+import 'package:transportia/widgets/pages/settings_pages/shortcuts.dart';
 import 'package:transportia/widgets/pages/settings_pages/developer.dart';
 import 'package:transportia/widgets/pages/settings_pages/mobile_navbar.dart';
 import 'package:transportia/widgets/pages/settings_pages/privacy.dart';
@@ -20,6 +21,7 @@ class SettingsPage extends StatefulWidget {
 enum SettingsPageType {
   account("Account"),
   profile("Profile"),
+  shortcuts("Shortcuts"),
   privacy("Privacy"),
   sidebar("Sidebar"),
   mobileNavbar("Mobile Navbar"),
@@ -66,6 +68,7 @@ class _SettingsPageState extends State<SettingsPage> {
         makeSideBar(Icons.privacy_tip, SettingsPageType.privacy, "Privacy"),
         Divider(),
         makeSideBar(Icons.palette, SettingsPageType.appearance, "Appearance"),
+        makeSideBar(Icons.keyboard, SettingsPageType.shortcuts, "Shortcuts"),
         Divider(),
 
         makeSideBar(Icons.view_sidebar, SettingsPageType.sidebar, "Sidebar"),
@@ -103,6 +106,7 @@ class _SettingsPageState extends State<SettingsPage> {
         SettingsPageType.developer => DeveloperSettingsPage(),
         SettingsPageType.profile => ProfileSettingsPage(user: user),
         SettingsPageType.sidebar => SidebarSettingsPage(),
+        SettingsPageType.shortcuts => ShortcutsSettingsPage(user: user),
         SettingsPageType.mobileNavbar => MobileSidebarSettings(),
         SettingsPageType.topbar => TopBarSettings(),
         SettingsPageType.privacy => PrivacySettingsPage(user: user),
